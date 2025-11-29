@@ -1,6 +1,7 @@
 import sys
-from PyQt5.QtWidgets import QApplication , QMainWindow ,QLabel
-from PyQt5.QtGui import QIcon,QFont
+from PyQt5.QtWidgets import QApplication , QMainWindow ,QLabel ,QWidget, QHBoxLayout,QFrame,QLineEdit,QPushButton
+from PyQt5.QtGui import QIcon,QFont,QPixmap
+from PyQt5.QtCore import Qt
 
 class MainWindow(QMainWindow) :
   def __init__(self):
@@ -11,19 +12,85 @@ class MainWindow(QMainWindow) :
     self.setWindowIcon(QIcon("assets/icon.png"))
 
 
-    lblsn = QLabel("Student Number",self)
-    lblsn.setFont(QFont("Arial", 40, QFont.Bold))
-    lblsn.setStyleSheet("color: #196297; font-size: 40px; font-weight: bold;")
-    lblsn.setGeometry(300, 100,500,100)
+    self.lblimage = QLabel(self)
+    self.lblimage.setGeometry(450, 50,280,120)
+    self.image=QPixmap("assets/image.png")
+    self.lblimage.setPixmap(self.image)
+    self.lblimage.setScaledContents(True)
 
-    lblp = QLabel("Password",self)
-    lblp.setFont(QFont("Arial", 40, QFont.Bold))
-    lblp.setStyleSheet("color: #196297; font-size: 40px; font-weight: bold;")
-    lblp.setGeometry(300, 150,500,100)
+    self.createDivider("Student", 100, 200, 1000)
+    self.lblsn = QLabel("Student Number",self)
+    self.lesn = QLineEdit(self)
+    self.lblp = QLabel("Password",self)    
+    self.lep = QLineEdit(self)    
+    self.blogin = QPushButton("Log in",self)
+    
+    self.blogin.clicked.connect(self.login)
+    self.initUI()
+
+  def login (self):
+     pass
+       
+
+
+
+
+  def initUI(self):
+    self.lblp.setFont(QFont("Arial", 20, QFont.Bold)) 
+    self.lblsn.setFont(QFont("Arial", 20, QFont.Bold))
+
+    self.lblsn.setGeometry(350, 250,500,100)
+    self.lesn.setGeometry(350, 350 ,500,40)
+    self.lblp.setGeometry(350, 400,500,100)
+    self.lep.setGeometry(350, 500 ,500,40)
+    self.blogin.setGeometry(1000, 600,100,40)
+
+
+    self.lblsn.setStyleSheet("color: #196297; font-size: 30px; font-weight: bold;")
+    self.lesn.setStyleSheet("font-size: 25px;")
+    self.lblp.setStyleSheet("color: #196297; font-size: 30px; font-weight: bold;")
+    self.lep.setStyleSheet("font-size: 25px;")
+    self.blogin.setStyleSheet(" font-size: 20px;")
+
+    
+     
+
+     
+    
   def mousePressEvent(self, event):
       x = event.x()
       y = event.y()
       print("Clicked at:", x, y)
+  
+  def createDivider(self, text, x, y, width):
+        container = QWidget(self)
+        container.setGeometry(x, y, width, 40)
+
+        layout = QHBoxLayout(container)
+        layout.setContentsMargins(0, 0, 0, 0)
+
+        # Left line
+        lineLeft = QFrame()
+        lineLeft.setFrameShape(QFrame.HLine)
+        lineLeft.setFrameShadow(QFrame.Plain)
+        lineLeft.setStyleSheet("color: lightgray;")
+
+        # Title
+        lbl = QLabel(text)
+        lbl.setFont(QFont("Segoe UI", 14))
+        lbl.setStyleSheet("color: #196297; padding: 150px;")
+
+        # Right line
+        lineRight = QFrame()
+        lineRight.setFrameShape(QFrame.HLine)
+        lineRight.setFrameShadow(QFrame.Plain)
+        lineRight.setStyleSheet("color: lightgray;")
+
+        layout.addWidget(lineLeft)
+        layout.addWidget(lbl)
+        layout.addWidget(lineRight)
+
+        return container 
 
 
 
