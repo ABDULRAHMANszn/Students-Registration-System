@@ -43,15 +43,23 @@ class MainWindow(QMainWindow) :
     self.lesn.setGeometry(350, 350 ,500,40)
     self.lblp.setGeometry(350, 400,500,100)
     self.lep.setGeometry(350, 500 ,500,40)
-    self.blogin.setGeometry(1000, 600,100,40)
+    self.blogin.setGeometry(1000, 550,150,100)
 
 
     self.lblsn.setStyleSheet("color: #196297; font-size: 30px; font-weight: bold;")
     self.lesn.setStyleSheet("font-size: 25px;")
     self.lblp.setStyleSheet("color: #196297; font-size: 30px; font-weight: bold;")
     self.lep.setStyleSheet("font-size: 25px;")
-    self.blogin.setStyleSheet(" font-size: 20px;")
+    self.blogin.setStyleSheet(
+    "font-size: 30px;"
+    "font-family: Arial;"
+    "padding: 5px 20px;"
+    "margin: 10px;"
+    "border: 3px solid #196297;"
+    "border-radius: 15px;"
+)
 
+  
     
      
 
