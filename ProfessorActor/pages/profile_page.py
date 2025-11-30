@@ -13,6 +13,7 @@ class ProfilePage(QWidget):
         self.main_layout = QVBoxLayout(self)
         
         #title
+        
         title = QLabel("My Profile Settings")
         title.setFont(QFont("Arial", 22, QFont.Bold))
         title.setStyleSheet("color: #196297; margin-bottom: 20px;")
