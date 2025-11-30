@@ -1,17 +1,17 @@
 from PyQt5.QtWidgets import (
     QWidget, QLabel, QLineEdit, QComboBox, QTextEdit, QSpinBox,
-    QFrame, QPushButton, QVBoxLayout, QMainWindow, QStackedWidget, QCheckBox, QApplication
+    QFrame, QPushButton, QVBoxLayout, QMainWindow, QStackedWidget, QCheckBox, QApplication, QHBoxLayout
 )
 from PyQt5.QtGui import QFont, QPixmap, QIcon
 from PyQt5.QtCore import Qt, QSize
-#from ALogin import MainWindow
 import sys
+
 
 
 class Main(QWidget):
     def __init__(self):
         super().__init__()
-    
+
 
 class Dashboard(QMainWindow):
     def __init__(self):
@@ -21,16 +21,14 @@ class Dashboard(QMainWindow):
         self.setWindowTitle("Dashboard")
         self.setWindowIcon(QIcon("assets/icon.png"))
 
-        self.c = QFrame(self)
-        self.setCentralWidget(self.c)
         self.setup_form()
 
     def setup_form(self):
-        self.right_frame = QFrame(self.c)
+        self.right_frame = QFrame(self)
         self.right_frame.setGeometry(300, 0, 900, 680)
         self.right_frame.setStyleSheet("background-color: #f1f2f6;")
 
-        self.left_frame = QFrame(self.c)
+        self.left_frame = QFrame(self)
         self.left_frame.setGeometry(0, 0, 300, 700)
         self.left_frame.setStyleSheet("background-color: #0B3C5D;")
 
@@ -38,7 +36,6 @@ class Dashboard(QMainWindow):
         pixmap = QPixmap("assets/image.png").scaled(220, 220, Qt.KeepAspectRatio, Qt.SmoothTransformation)
         self.label.setPixmap(pixmap)
         self.label.setGeometry(40, 30, pixmap.width(), pixmap.height())
-
 
         button_style = """
             QPushButton {
@@ -49,65 +46,72 @@ class Dashboard(QMainWindow):
                 text-align: left;
                 padding-left: 60px;
             }
-            QPushButton:checked {
-                background-color: rgba(255, 255, 255, 0.15);
-                color: white;
-            }
+
             QPushButton:hover {
                 background-color: rgba(255, 255, 255, 0.08);
             }
         """
 
-        self.btn_main = QPushButton(" Add Students ", self.left_frame)
-        self.btn_main.setGeometry(0, 250, 350, 50)
-        self.btn_main.setCheckable(True)
-        self.btn_main.setStyleSheet(button_style)
-        self.btn_main.setIcon(QIcon("assets/student.png"))
-        self.btn_main.setIconSize(QSize(22, 22))
-
-        self.btn_Subsc = QPushButton(" Add Instructor ", self.left_frame)
-        self.btn_Subsc.setGeometry(0, 300, 350, 50)
-        self.btn_Subsc.setCheckable(True)
-        self.btn_Subsc.setStyleSheet(button_style)
-        self.btn_Subsc.setIcon(QIcon("assets/professor.png"))
-        self.btn_Subsc.setIconSize(QSize(22, 22))
-
-        self.btn_service = QPushButton(" Add Course ", self.left_frame)
-        self.btn_service.setGeometry(0, 350, 350, 50)
-        self.btn_service.setCheckable(True)
-        self.btn_service.setStyleSheet(button_style)
-        self.btn_service.setIcon(QIcon("assets/course.png"))
-        self.btn_service.setIconSize(QSize(22, 22))
-
+        self.create_card("Add Students", 250)
+        self.create_card("Add Instructor", 325)
+        self.create_card("Add Course", 400)
 
         self.btn_signout = QPushButton(" Sign out", self.left_frame)
         self.btn_signout.setGeometry(0, 600, 350, 50)
-        self.btn_signout.setCheckable(True)
         self.btn_signout.setStyleSheet(button_style)
         self.btn_signout.setIcon(QIcon("assets/signout.png"))
         self.btn_signout.setIconSize(QSize(22, 22))
 
-        #self.btn_signout.clicked.connect(self.open_login)
+    def create_card(self, title, y):
+        card = QFrame(self.left_frame)
+        card.setGeometry(0, y, 300, 55)
 
-        self.stack = QStackedWidget(self.right_frame)
-        self.stack.setGeometry(0, 0, 900, 680)
+        layout = QHBoxLayout(card)
+        layout.setContentsMargins(0, 5, 10, 5)
+        layout.setAlignment(Qt.AlignLeft)
 
+        btn = QPushButton(title, card)
+        btn.setFixedSize(300, 50)
+        btn.setStyleSheet("""
+            QPushButton {
+                text-align: left;
+                color: #ffffff;
+                font-size: 22px;
+                font-weight: bold;
+                background-color: #0B3C5D;
+                padding: 10px;
+            }
+            QPushButton:hover {
+                background-color: rgba(255,255,255,0.15);
+            }
+        """)
 
+        layout.addWidget(btn)
+        btn.clicked.connect(lambda: self.handle_card(btn))
 
-      
+    def handle_card(self, btn):
        
 
+        if btn.text() == "Add Course":
+            print("Course page open")
+
+        elif btn.text() == "Add Students":
+            print("Students page open")
+
+        elif btn.text() == "Add Instructor":
+            print("Instructor page open")
+
+    def loadPage(self, widget):
+        for child in self.right_frame.findChildren(QWidget):
+            child.deleteLater()
+
+        widget.setParent(self.right_frame)
+        widget.setGeometry(0, 0, 900, 680)
+        widget.show()
 
 
-    #def open_login(self):
-       # self.login_window = MainWindow()
-       # self.login_window.show()
-       # self.close()
-
-#
-# if __name__ == "__main__":
-#     create_tables()
-#     app = QApplication(sys.argv)
-#     window = Dashboard(self.username)
-#     window.show()
-#     sys.exit(app.exec_())
+#if __name__ == "__main__":
+   # app = QApplication(sys.argv)
+  #  window = Dashboard()
+  #  window.show()
+  #  sys.exit(app.exec_())
