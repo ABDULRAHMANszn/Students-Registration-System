@@ -65,6 +65,8 @@ class Dashboard(QMainWindow):
         self.btn_signout.setIcon(QIcon("assets/signout.png"))
         self.btn_signout.setIconSize(QSize(22, 22))
 
+        self.loadPage(ManageStudents())
+
     def create_card(self, title, y):
         card = QFrame(self.left_frame)
         card.setGeometry(0, y, 300, 55)

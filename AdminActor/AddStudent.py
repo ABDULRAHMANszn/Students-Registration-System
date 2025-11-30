@@ -25,7 +25,7 @@ class AddStudents(QDialog):
         self.Emailtxt = QLineEdit(self)
         self.Emailtxt.setGeometry(20,190,300,30)
 
-        self.Savebtn = QPushButton("Save", self)
+        self.Savebtn = QPushButton("Add", self)
         self.Savebtn.setGeometry(100,240,150,35)
         self.Savebtn.setStyleSheet("background-color:#0B3C5D; color:white; font-size:18px;")
 

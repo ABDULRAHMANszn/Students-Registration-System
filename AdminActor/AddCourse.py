@@ -19,13 +19,13 @@ class AddCourses(QDialog):
         self.Nametxt = QLineEdit(self)
         self.Nametxt.setGeometry(20,120,300,30)
 
-        self.Emaillbl = QLabel("Course Hours" , self)
-        self.Emaillbl.setGeometry(20 , 160 , 150 , 30)
+        self.Hourslbl = QLabel("Course Hours" , self)
+        self.Hourslbl.setGeometry(20 , 160 , 150 , 30)
 
-        self.Emailtxt = QLineEdit(self)
-        self.Emailtxt.setGeometry(20,190,300,30)
+        self.Hourstxt = QLineEdit(self)
+        self.Hourstxt.setGeometry(20,190,300,30)
 
-        self.Savebtn = QPushButton("Save", self)
+        self.Savebtn = QPushButton("Add", self)
         self.Savebtn.setGeometry(100,240,150,35)
         self.Savebtn.setStyleSheet("background-color:#0B3C5D; color:white; font-size:18px;")
 

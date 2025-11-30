@@ -1,6 +1,7 @@
-from PyQt5.QtWidgets import QWidget, QLabel, QPushButton, QTableWidget, QTableWidgetItem, QHeaderView
+from PyQt5.QtWidgets import QWidget, QLabel, QPushButton, QTableWidget, QTableWidgetItem, QHeaderView , QMessageBox
 from PyQt5.QtGui import QFont
 from AddCourse import AddCourses
+from EditCourse import EditCourses
 
 class ManageCourses(QWidget):
     def __init__(self):
@@ -41,14 +42,43 @@ class ManageCourses(QWidget):
         self.EditBtn = QPushButton("Edit",self)
         self.EditBtn.setGeometry(400,600,120,40)
         self.EditBtn.setStyleSheet(button_style)
+        self.EditBtn.clicked.connect(self.OpenEdit)
 
         self.DelBtn = QPushButton("Delete",self)
         self.DelBtn.setGeometry(550,600,120,40)
         self.DelBtn.setStyleSheet(button_style)
+        self.DelBtn.clicked.connect(self.OpenDel)
 
     def OpenAdd(self):
         form = AddCourses()
-        form.exec_()       
+        form.exec_()
+        
+    def OpenEdit(self):
+        SelectedRow = self.table.currentRow()
+
+        if SelectedRow == -1:
+            QMessageBox.warning(self,"Error","No row selected!")
+            return 
+        IdValue = self.table.item(SelectedRow,0).text()
+        IdName = self.table.item(SelectedRow,1).text()  
+        IdHours = self.table.item(SelectedRow,2).text() 
+
+        form = EditCourses(IdValue,IdName,IdHours)    
+        if form.exec_():
+            self.table.setItem(SelectedRow,0,QTableWidget(form.Idtxt.text()))
+            self.table.setItem(SelectedRow,1,QTableWidget(form.Nametxt.text()))
+            self.table.setItem(SelectedRow,2,QTableWidget(form.Hourstxt.text()))  
+
+    def OpenDel(self):
+        SelectedRow = self.table.currentRow()
+
+        if SelectedRow == -1:
+            QMessageBox.warning(self,"Error","No row selected!")
+            return 
+        
+        confirm = QMessageBox.question(self,"Confirm Delete" , " Are you sure? ", QMessageBox.Yes,QMessageBox.No)
+        if confirm == QMessageBox.Yes:
+            self.table.removeRow(SelectedRow)                 
 
         
 
