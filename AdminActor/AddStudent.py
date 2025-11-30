@@ -13,17 +13,17 @@ class AddStudents(QDialog):
         self.Idtxt = QLineEdit(self)
         self.Idtxt.setGeometry(20,50,300,30)
 
-        self.Namelbl = QLabel("Student Name" , self)
-        self.Namelbl.setGeometry(20 , 90 , 150 , 30)
-
-        self.Nametxt = QLineEdit(self)
-        self.Nametxt.setGeometry(20,120,300,30)
-
         self.Emaillbl = QLabel("Student Email" , self)
-        self.Emaillbl.setGeometry(20 , 160 , 150 , 30)
+        self.Emaillbl.setGeometry(20 , 90 , 150 , 30)
 
         self.Emailtxt = QLineEdit(self)
-        self.Emailtxt.setGeometry(20,190,300,30)
+        self.Emailtxt.setGeometry(20,120,300,30)
+
+        self.Passwordlbl = QLabel("Student Password" , self)
+        self.Passwordlbl.setGeometry(20 , 160 , 150 , 30)
+
+        self.Passwordtxt = QLineEdit(self)
+        self.Passwordtxt.setGeometry(20,190,300,30)
 
         self.Savebtn = QPushButton("Add", self)
         self.Savebtn.setGeometry(100,240,150,35)

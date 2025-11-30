@@ -14,19 +14,19 @@ class EditStaff(QDialog):
         self.Idtxt.setGeometry(20,50,300,30)
         self.Idtxt.setText(IdValue)
 
-        self.Namelbl = QLabel("Staff Name" , self)
-        self.Namelbl.setGeometry(20 , 90 , 150 , 30)
-
-        self.Nametxt = QLineEdit(self)
-        self.Nametxt.setGeometry(20,120,300,30)
-        self.Nametxt.setText(NameValue)
-
-        self.Emaillbl = QLabel("Staff Email" , self)
-        self.Emaillbl.setGeometry(20 , 160 , 150 , 30)
+        self.Emailtxt = QLabel("Staff Email" , self)
+        self.Emailtxt.setGeometry(20 , 90 , 150 , 30)
 
         self.Emailtxt = QLineEdit(self)
-        self.Emailtxt.setGeometry(20,190,300,30)
-        self.Emailtxt.setTText(EmailValue)
+        self.Emailtxt.setGeometry(20,120,300,30)
+        self.Emailtxt.setText(NameValue)
+
+        self.Passwordlbl = QLabel("Staff Email" , self)
+        self.Passwordlbl.setGeometry(20 , 160 , 150 , 30)
+
+        self.Passwordtxt = QLineEdit(self)
+        self.Passwordtxt.setGeometry(20,190,300,30)
+        self.Passwordtxt.setTText(EmailValue)
 
         self.Savebtn = QPushButton("Edit", self)
         self.Savebtn.setGeometry(100,240,150,35)

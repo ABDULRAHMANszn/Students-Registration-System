@@ -15,7 +15,7 @@ class ManageStaff(QWidget):
         self.table = QTableWidget(self)
         self.table.setGeometry(40, 100, 820, 450)
         self.table.setColumnCount(3)
-        self.table.setHorizontalHeaderLabels(["Id","Name","Email"])
+        self.table.setHorizontalHeaderLabels(["Id","Email","Password"])
 
         header = self.table.horizontalHeader()
         header.setSectionResizeMode(QHeaderView.Stretch)
@@ -67,8 +67,8 @@ class ManageStaff(QWidget):
         form = EditStaff(IdValue,IdName,IdEmail)    
         if form.exec_():
             self.table.setItem(SelectedRow,0,QTableWidget(form.Idtxt.text()))
-            self.table.setItem(SelectedRow,1,QTableWidget(form.Nametxt.text()))
-            self.table.setItem(SelectedRow,2,QTableWidget(form.Emailtxt.text())) 
+            self.table.setItem(SelectedRow,1,QTableWidget(form.Emailtxt.text()))
+            self.table.setItem(SelectedRow,2,QTableWidget(form.Passwordtxt.text())) 
 
     def OpenDel(self):
         SelectedRow = self.table.currentRow()
