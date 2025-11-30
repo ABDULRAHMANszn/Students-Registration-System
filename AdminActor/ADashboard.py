@@ -4,6 +4,9 @@ from PyQt5.QtWidgets import (
 )
 from PyQt5.QtGui import QFont, QPixmap, QIcon
 from PyQt5.QtCore import Qt, QSize
+from ManageStudent import ManageStudents
+from ManageStaff import ManageStaff
+from ManageCourse import ManageCourses
 import sys
 
 
@@ -25,7 +28,7 @@ class Dashboard(QMainWindow):
 
     def setup_form(self):
         self.right_frame = QFrame(self)
-        self.right_frame.setGeometry(300, 0, 900, 680)
+        self.right_frame.setGeometry(300, 0, 944, 700)
         self.right_frame.setStyleSheet("background-color: #f1f2f6;")
 
         self.left_frame = QFrame(self)
@@ -33,9 +36,9 @@ class Dashboard(QMainWindow):
         self.left_frame.setStyleSheet("background-color: #0B3C5D;")
 
         self.label = QLabel(self.left_frame)
-        pixmap = QPixmap("assets/image.png").scaled(220, 220, Qt.KeepAspectRatio, Qt.SmoothTransformation)
+        pixmap = QPixmap("assets/image.png").scaled(180, 180, Qt.KeepAspectRatio, Qt.SmoothTransformation)
         self.label.setPixmap(pixmap)
-        self.label.setGeometry(40, 30, pixmap.width(), pixmap.height())
+        self.label.setGeometry(55, 40, pixmap.width(), pixmap.height())
 
         button_style = """
             QPushButton {
@@ -52,9 +55,9 @@ class Dashboard(QMainWindow):
             }
         """
 
-        self.create_card("Add Students", 250)
-        self.create_card("Add Instructor", 325)
-        self.create_card("Add Course", 400)
+        self.create_card("Manage Students", 250)
+        self.create_card("Manage Staff", 325)
+        self.create_card("Manage Course", 400)
 
         self.btn_signout = QPushButton(" Sign out", self.left_frame)
         self.btn_signout.setGeometry(0, 600, 350, 50)
@@ -92,14 +95,14 @@ class Dashboard(QMainWindow):
     def handle_card(self, btn):
        
 
-        if btn.text() == "Add Course":
-            print("Course page open")
+        if btn.text() == "Manage Course":
+            self.loadPage(ManageCourses())
 
-        elif btn.text() == "Add Students":
-            print("Students page open")
-
-        elif btn.text() == "Add Instructor":
-            print("Instructor page open")
+        elif btn.text() == "Manage Students":
+            self.loadPage(ManageStudents())
+            
+        elif btn.text() == "Manage Staff":
+            self.loadPage(ManageStaff())
 
     def loadPage(self, widget):
         for child in self.right_frame.findChildren(QWidget):
