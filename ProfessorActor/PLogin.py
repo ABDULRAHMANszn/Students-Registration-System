@@ -28,15 +28,16 @@ class MainWindow(QMainWindow) :
     self.blogin.clicked.connect(self.login)
     self.initUI()
 
-  # def login (self):
-  #    pass
-  def login(self):
-    # just for UI flow (no DB yet)
-    from dashboard import DashboardWindow
 
-    self.dashboard = DashboardWindow(prof_name=self.lesn.text())
+  
+  def login(self):
+
+    from dashboard import ProfessorDashboard 
+
+    self.dashboard = ProfessorDashboard(prof_name=self.lesn.text())
     self.dashboard.show()
-    self.close()
+    
+    self.hide()
 
 
 
