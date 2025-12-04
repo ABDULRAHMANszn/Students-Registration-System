@@ -1,7 +1,11 @@
-import sys
+import sys, os
+project_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.append(project_root)
+from DatabaseConnect import DatabaseConnect
 from PyQt5.QtWidgets import QApplication , QMainWindow ,QLabel ,QWidget, QHBoxLayout,QFrame,QLineEdit,QPushButton
 from PyQt5.QtGui import QIcon,QFont,QPixmap
 from PyQt5.QtCore import Qt
+
 
 class MainWindow(QMainWindow) :
   def __init__(self):
@@ -124,9 +128,18 @@ class MainWindow(QMainWindow) :
 
 
 def main():
-  app=QApplication(sys.argv)
-  window = MainWindow()
-  window.show()
-  sys.exit(app.exec_())
-if __name__=="__main__":
-  main()  
+    # 1) Initialize database (creates DB + tables if they don't exist)
+    db = DatabaseConnect()
+    if not db.initialize():
+        # if something goes wrong, exit the app
+        sys.exit(1)
+
+    # 2) Start Qt application
+    app = QApplication(sys.argv)
+    window = MainWindow()
+    window.show()
+    sys.exit(app.exec_())
+
+
+if __name__ == "__main__":
+    main()
