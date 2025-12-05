@@ -3,20 +3,34 @@ from PyQt5.QtWidgets import (QWidget, QApplication, QVBoxLayout, QLabel, QLineEd
                              QTableView, QPushButton, QFormLayout, QFrame, QMessageBox)
 from PyQt5.QtGui import QFont
 from PyQt5.QtCore import Qt
-from PyQt5.QtSql import QSqlDatabase, QSqlTableModel
+from PyQt5.QtSql import QSqlDatabase, QSqlTableModel,QSqlQuery
 
 class Course(QWidget):
     def __init__(self):
         super().__init__()
 
         db = QSqlDatabase.addDatabase("QODBC")
-        db.setDatabaseName("Driver={SQL Server};Server=(local)\\SQLEXPRESS;Database=Students_Management;Trusted_Connection=yes;")
+
+        connection_string = (
+            "Driver={ODBC Driver 17 for SQL Server};"
+            "Server=13.48.138.23,1433;"
+            "Database=STUDENT_Managment;"
+            "Uid=abood;"
+            "Pwd=Fsmvu1453!;"
+            "Encrypt=no;"
+            "TrustServerCertificate=yes;"
+        )
+
+        db.setDatabaseName(connection_string)
+
         if not db.open():
-            print("ailed to connect to database")
-            QMessageBox.critical(self, "Error", "Failed to connect to database")
-            sys.exit(1)
+            print("Failed to connect:", db.lastError().text())
         else:
-            print("SQL Server Connected")
+            print("Connected Successfully!")
+
+        
+
+
 
         self.model = QSqlTableModel()
         self.model.setTable("Courses")  
@@ -56,9 +70,12 @@ class Course(QWidget):
       for col in range(self.model.columnCount()):
         data = self.model.data(self.model.index(self.row, col))
         self.model2.setData(self.model2.index(self.row, col), data)
-
-      print(self.row)
-      data = index.data()
+      if self.model2.submitAll():
+                QMessageBox.information(self, "Success", "Course registered successfully!")
+                self.clear_form()
+                self.refresh_table()
+      else:
+                QMessageBox.critical(self, "Error", "Failed to register course: " + self.model.lastError().text())
 
     def setup_ui(self):
         self.setStyleSheet("background-color: #ffffff;")
@@ -188,11 +205,12 @@ class Course(QWidget):
     def clear_form(self):
         self.txt_name.clear()
         self.txt_code.clear()
-        self.txt_credits.clear()
 
     def refresh_table(self):
         self.model.select()
         self.view.resizeColumnsToContents()
+        self.model2.select()
+        self.view2.resizeColumnsToContents()
 
 # اختبار الواجهة
 if __name__ == "__main__":
