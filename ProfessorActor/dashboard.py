@@ -36,7 +36,7 @@ class ProfessorDashboard(QMainWindow):
         self.left_frame.setGeometry(0, 0, 300, 700)
         self.left_frame.setStyleSheet("background-color: #0B3C5D;")
 
-        # Uni logo
+        #Uni logo
         logo = QLabel(self.left_frame)
         pixmap = QPixmap("assets/image.png").scaled(
             200, 200, Qt.KeepAspectRatio, Qt.SmoothTransformation
