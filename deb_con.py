@@ -20,7 +20,7 @@ class DatabaseConnect:
             print("Tables missing → creating tables...")
             self._create_tables()
         else:
-            print("All tables already exist. ✔")
+            print("All tables already exist")
 
         return True    
     
