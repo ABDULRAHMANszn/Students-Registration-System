@@ -1,4 +1,7 @@
 import sys
+import os
+from pathlib import Path
+sys.path.append(str(Path(__file__).parent.parent))
 from PyQt5.QtWidgets import (QWidget, QApplication, QVBoxLayout, QLabel, QLineEdit, 
                              QTableView, QPushButton, QFormLayout, QFrame, QMessageBox)
 from PyQt5.QtGui import QFont
@@ -8,26 +11,11 @@ from PyQt5.QtSql import QSqlDatabase, QSqlTableModel,QSqlQuery
 class Course(QWidget):
     def __init__(self):
         super().__init__()
+        from deb_con import DatabaseConnect
 
-        db = QSqlDatabase.addDatabase("QODBC")
-
-        connection_string = (
-            "Driver={ODBC Driver 17 for SQL Server};"
-            "Server=13.48.138.23,1433;"
-            "Database=STUDENT_Managment;"
-            "Uid=abood;"
-            "Pwd=Fsmvu1453!;"
-            "Encrypt=no;"
-            "TrustServerCertificate=yes;"
-        )
-
-        db.setDatabaseName(connection_string)
-
-        if not db.open():
-            print("Failed to connect:", db.lastError().text())
-        else:
-            print("Connected Successfully!")
-
+        dp = DatabaseConnect()
+        dp.initialize()
+        
         
 
 

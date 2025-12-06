@@ -3,105 +3,52 @@ import sys
 from PyQt5.QtSql import QSqlDatabase, QSqlQuery
 from PyQt5.QtWidgets import QMessageBox
 
-
 class DatabaseConnect:
-    """
-    Shared DB helper for the whole project.
-    - Creates database STUDENT_MANAGMENT (if missing)
-    - Creates all tables (if missing)
-    """
 
-    def __init__(
-        self,
-        server="localhost\\SQLEXPRESS",
-        database="STUDENT_MANAGMENT",
-    ):
-        self.server = server
-        self.database = database
+    def __init__ (self):
+        
+        self.server = "localhost\\SQLEXPRESS"
+        self.database = "STUDENT_MANAGMENT"
         self.conn_name = "main_connection"
         self.db = None
 
-    # ---------- public API ----------
-
-    def initialize(self) -> bool:
-        """
-        Call this ONCE at app startup.
-        Returns True if everything is OK.
-        """
-        if not self._ensure_database_exists():
+    def initialize(self):
+        if not self.connect():
             return False
-
-        if not self._connect():
-            return False
-
-        self._create_tables()
-        return True
-
-    def get_db(self) -> QSqlDatabase:
-        """
-        Use this if you need the QSqlDatabase object.
-        """
-        if self.db is None:
-            self._connect()
-        return self.db
-
-    # ---------- internal helpers ----------
-
-    def _ensure_database_exists(self) -> bool:
-        """
-        Connects to master and creates STUDENT_MANAGMENT if missing.
-        """
-        master_conn_name = "master_connection"
-
-        if QSqlDatabase.contains(master_conn_name):
-            master_db = QSqlDatabase.database(master_conn_name)
+        
+        if not self.existing():
+            print("Tables missing → creating tables...")
+            self._create_tables()
         else:
-            master_db = QSqlDatabase.addDatabase("QODBC", master_conn_name)
-            master_db.setDatabaseName(
-                "Driver={SQL Server};"
-                f"Server={self.server};"
-                "Database=master;"
-                "Trusted_Connection=Yes;"
-                "Encrypt=no;"
-            )
+            print("All tables already exist. ✔")
 
-        if not master_db.open():
-            print("Failed to connect to master:", master_db.lastError().text())
-            QMessageBox.critical(
-                None, "DB Error", "Cannot connect to master database"
-            )
-            return False
+        return True    
+    
 
-        query = QSqlQuery(master_db)
-        ok = query.exec_(
-            f"IF DB_ID('{self.database}') IS NULL "
-            f"    CREATE DATABASE {self.database};"
-        )
-        if not ok:
-            print("Failed to create database:", query.lastError().text())
-            QMessageBox.critical(
-                None, "DB Error", "Cannot create project database"
-            )
-            master_db.close()
-            return False
+    def existing (self) -> bool:
+        
+        """Check if important table exists (USERS for example)."""
 
-        master_db.close()
-        return True
+        query = QSqlQuery(self.db)
+        query.exec_("SELECT 1 FROM sys.tables WHERE name = 'USERS'")
+        
+        return query.next()  
 
-    def _connect(self) -> bool:
-        """
-        Connects to STUDENT_MANAGMENT.
-        """
+    def connect(self) -> bool:
+        
+        """Connect to existing STUDENT_MANAGMENT database."""
+
         if QSqlDatabase.contains(self.conn_name):
             self.db = QSqlDatabase.database(self.conn_name)
         else:
             self.db = QSqlDatabase.addDatabase("QODBC", self.conn_name)
+            
             conn_str = (
                 "Driver={SQL Server};"
                 f"Server={self.server};"
                 f"Database={self.database};"
                 "Trusted_Connection=Yes;"
-                "Encrypt=no;"                # avoid cert issues for local dev
+                "Encrypt=no;"
             )
             self.db.setDatabaseName(conn_str)
 
@@ -115,10 +62,10 @@ class DatabaseConnect:
         print("Connected to SQL Server successfully!")
         return True
 
-    def _exec(self, sql: str) -> None:
-        """
-        Helper to execute a CREATE TABLE / ALTER TABLE statement.
-        """
+    def _exec(self, sql: str):
+        
+        """Execute SQL statements."""
+        
         query = QSqlQuery(self.db)
         if not query.exec_(sql):
             print("SQL error:", query.lastError().text())
