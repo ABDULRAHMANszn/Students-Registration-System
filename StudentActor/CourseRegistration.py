@@ -14,7 +14,7 @@ class Course(QWidget):
         from deb_con import DatabaseConnect
 
         dp = DatabaseConnect()
-        dp.initialize()
+        dp.initialize
         
         
 

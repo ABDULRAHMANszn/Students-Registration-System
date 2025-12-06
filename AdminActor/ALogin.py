@@ -2,22 +2,23 @@ import sys
 from PyQt5.QtWidgets import QApplication , QMainWindow ,QLabel ,QWidget, QHBoxLayout,QFrame,QLineEdit,QPushButton
 from PyQt5.QtGui import QIcon,QFont,QPixmap
 from PyQt5.QtCore import Qt
-from ADashboard import Dashboard
+
+import os
 from pathlib import Path
 sys.path.append(str(Path(__file__).parent.parent))
+from AdminActor.ADashboard import Dashboard
+
+from deb_con import DatabaseConnect
 
 class MainWindow(QMainWindow) :
   def __init__(self):
     super().__init__()
 
-    from deb_con import DatabaseConnect
+    
+    self.db = DatabaseConnect()
+    self.db.initialize()
 
-    db = DatabaseConnect()
 
-    if db.connect():
-        print("Connected!")
-    else:
-        print("Connection failed!")
 
         
 
@@ -46,7 +47,7 @@ class MainWindow(QMainWindow) :
      pass
        
   def open_dashboard(self):
-        self.dashboard_window = Dashboard()
+        self.dashboard_window = Dashboard(self.db)
         self.dashboard_window.show()
         self.close()
      

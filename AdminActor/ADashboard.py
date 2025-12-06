@@ -22,7 +22,7 @@ class Main(QWidget):
 
 
 class Dashboard(QMainWindow):
-    def __init__(self):
+    def __init__(self, db):
         super().__init__()
         self.setFixedSize(1244, 700)
         self.setWindowTitle("Dashboard")

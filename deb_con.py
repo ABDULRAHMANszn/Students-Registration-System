@@ -130,8 +130,11 @@ class DatabaseConnect:
                     Instructor_Id    INT IDENTITY(1,1) PRIMARY KEY,
                     Instructor_Name  NVARCHAR(100) NOT NULL,
                     Instructor_Email NVARCHAR(100) NOT NULL UNIQUE,
-                    Department_Id    INT NOT NULL
-                        FOREIGN KEY REFERENCES dbo.DEPARTMENTS(Department_Id)
+                    Department_Id    INT NOT NULL,
+                    FOREIGN KEY REFERENCES dbo.DEPARTMENTS(Department_Id)
+                    User_Id INT NOT NULL,
+                    FOREIGN KEY REFERENCES dbo.USERS(User_Id)
+
                 );
             END
             """
