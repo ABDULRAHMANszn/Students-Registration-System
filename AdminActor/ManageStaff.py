@@ -14,8 +14,8 @@ class ManageStaff(QWidget):
 
         self.table = QTableWidget(self)
         self.table.setGeometry(40, 100, 820, 450)
-        self.table.setColumnCount(3)
-        self.table.setHorizontalHeaderLabels(["Id","Email","Password"])
+        self.table.setColumnCount(7)
+        self.table.setHorizontalHeaderLabels(["Instructor Id","Name","Email","User id","Password","Office Number","Department Id"])
 
         header = self.table.horizontalHeader()
         header.setSectionResizeMode(QHeaderView.Stretch)
@@ -61,14 +61,23 @@ class ManageStaff(QWidget):
             QMessageBox.warning(self,"Error","No row selected!")
             return 
         IdValue = self.table.item(SelectedRow,0).text()
-        IdName = self.table.item(SelectedRow,1).text()  
-        IdEmail = self.table.item(SelectedRow,2).text() 
+        NameValue = self.table.item(SelectedRow,1).text()  
+        EmailValue = self.table.item(SelectedRow,2).text()
+        DeptValue = self.table.item(SelectedRow,3).text()
+        UseridValue = self.table.item(SelectedRow,4).text()
+        PasswordValue = self.table.item(SelectedRow,5).text()
+        OfficeValue = self.table.item(SelectedRow,6).text()
 
-        form = EditStaff(IdValue,IdName,IdEmail)    
+
+        form = EditStaff(IdValue,NameValue,EmailValue,DeptValue,UseridValue,PasswordValue,OfficeValue)    
         if form.exec_():
             self.table.setItem(SelectedRow,0,QTableWidget(form.Idtxt.text()))
             self.table.setItem(SelectedRow,1,QTableWidget(form.Emailtxt.text()))
-            self.table.setItem(SelectedRow,2,QTableWidget(form.Passwordtxt.text())) 
+            self.table.setItem(SelectedRow,2,QTableWidget(form.Passwordtxt.text()))
+            self.table.setItem(SelectedRow,3,QTableWidget(form.Officetxt.text())) 
+            self.table.setItem(SelectedRow,4,QTableWidget(form.Salarytxt.text()))
+            self.table.setItem(SelectedRow,5,QTableWidget(form.Depttxt.text()))
+            self.table.setItem(SelectedRow,6,QTableWidget(form.Depttxt.text()))
 
     def OpenDel(self):
         SelectedRow = self.table.currentRow()

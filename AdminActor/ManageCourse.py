@@ -14,8 +14,8 @@ class ManageCourses(QWidget):
 
         self.table = QTableWidget(self)
         self.table.setGeometry(40, 100, 820, 450)
-        self.table.setColumnCount(3)
-        self.table.setHorizontalHeaderLabels(["Id","Name","Hours"])
+        self.table.setColumnCount(5)
+        self.table.setHorizontalHeaderLabels(["Course Id","Course Name","Credits","Course Code"])
 
         header = self.table.horizontalHeader()
         header.setSectionResizeMode(QHeaderView.Stretch)
@@ -60,14 +60,16 @@ class ManageCourses(QWidget):
             QMessageBox.warning(self,"Error","No row selected!")
             return 
         IdValue = self.table.item(SelectedRow,0).text()
-        IdName = self.table.item(SelectedRow,1).text()  
-        IdHours = self.table.item(SelectedRow,2).text() 
+        NameValue = self.table.item(SelectedRow,1).text()  
+        CdtValue = self.table.item(SelectedRow,2).text()
+        CodeValue = self.table.item(SelectedRow,3).text() 
 
-        form = EditCourses(IdValue,IdName,IdHours)    
+        form = EditCourses(IdValue,NameValue,CdtValue,CodeValue)    
         if form.exec_():
             self.table.setItem(SelectedRow,0,QTableWidget(form.Idtxt.text()))
             self.table.setItem(SelectedRow,1,QTableWidget(form.Nametxt.text()))
-            self.table.setItem(SelectedRow,2,QTableWidget(form.Hourstxt.text()))  
+            self.table.setItem(SelectedRow,2,QTableWidget(form.Cdttxt.text()))  
+            self.table.setItem(SelectedRow,3,QTableWidget(form.Depttxt.text())) 
 
     def OpenDel(self):
         SelectedRow = self.table.currentRow()

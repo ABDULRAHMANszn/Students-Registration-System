@@ -14,8 +14,8 @@ class ManageStudents(QWidget):
 
         self.table = QTableWidget(self)
         self.table.setGeometry(40, 100, 820, 450)
-        self.table.setColumnCount(3)
-        self.table.setHorizontalHeaderLabels(["Id","Email","Password"])
+        self.table.setColumnCount(7)
+        self.table.setHorizontalHeaderLabels(["Student Id","Name","Emai","Major Id","User Id","Password","Advisor Id"])
 
         header = self.table.horizontalHeader()
         header.setSectionResizeMode(QHeaderView.Stretch)
@@ -60,14 +60,25 @@ class ManageStudents(QWidget):
             QMessageBox.warning(self,"Error","No row selected!")
             return 
         IdValue = self.table.item(SelectedRow,0).text()
-        IdName = self.table.item(SelectedRow,1).text()  
-        IdEmail = self.table.item(SelectedRow,2).text() 
+        NameValue = self.table.item(SelectedRow,1).text()  
+        EmailValue = self.table.item(SelectedRow,2).text()
+        MajorId = self.table.item(SelectedRow,3).text()
+        UseridValue = self.table.item(SelectedRow,4).text()
+        PasswrdValue = self.table.item(SelectedRow,5).text()
+        AdvisoridValue = self.table.item(SelectedRow,6).text()
 
-        form = EditStudents(IdValue,IdName,IdEmail)    
+
+        form = EditStudents(IdValue,NameValue,EmailValue,MajorId,UseridValue,PasswrdValue,AdvisoridValue)    
         if form.exec_():
             self.table.setItem(SelectedRow,0,QTableWidget(form.Idtxt.text()))
-            self.table.setItem(SelectedRow,1,QTableWidget(form.Emailtxt.text()))
-            self.table.setItem(SelectedRow,2,QTableWidget(form.Passwordtxt.text()))
+            self.table.setItem(SelectedRow,1,QTableWidget(form.Nametxt.text()))
+            self.table.setItem(SelectedRow,2,QTableWidget(form.Emailtxt.text()))
+            self.table.setItem(SelectedRow,3,QTableWidget(form.Majortxt.text()))
+            self.table.setItem(SelectedRow,4,QTableWidget(form.Usertxt.text()))
+            self.table.setItem(SelectedRow,5,QTableWidget(form.Passtxt.text()))
+            self.table.setItem(SelectedRow,6,QTableWidget(form.Instxt.text()))
+
+
 
     def OpenDel(self):
         SelectedRow = self.table.currentRow()

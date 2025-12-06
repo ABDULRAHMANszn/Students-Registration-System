@@ -1,3 +1,5 @@
+import sys
+
 from PyQt5.QtWidgets import (
     QWidget, QLabel, QLineEdit, QComboBox, QTextEdit, QSpinBox,
     QFrame, QPushButton, QVBoxLayout, QMainWindow, QStackedWidget, QCheckBox, QApplication, QHBoxLayout
@@ -7,7 +9,10 @@ from PyQt5.QtCore import Qt, QSize
 from ManageStudent import ManageStudents
 from ManageStaff import ManageStaff
 from ManageCourse import ManageCourses
-import sys
+from PyQt5.QtSql import QSqlDatabase
+
+
+
 
 
 
@@ -19,12 +24,32 @@ class Main(QWidget):
 class Dashboard(QMainWindow):
     def __init__(self):
         super().__init__()
-
         self.setFixedSize(1244, 700)
         self.setWindowTitle("Dashboard")
         self.setWindowIcon(QIcon("assets/icon.png"))
 
         self.setup_form()
+
+        db = QSqlDatabase.addDatabase("QODBC")
+
+        connection_string = (
+            "Driver={ODBC Driver 17 for SQL Server};"
+            "Server=13.48.138.23,1433;"
+            "Database=STUDENT_Managment;"
+            "Uid=abood;"
+            "Pwd=Fsmvu1453!;"
+            "Encrypt=no;"
+            "TrustServerCertificate=yes;"
+        )
+
+        db.setDatabaseName(connection_string)
+
+        if not db.open():
+            print("Failed to connect:", db.lastError().text())
+        else:
+            print("Connected Successfully!")
+
+       
 
     def setup_form(self):
         self.right_frame = QFrame(self)
@@ -52,6 +77,7 @@ class Dashboard(QMainWindow):
 
             QPushButton:hover {
                 background-color: rgba(255, 255, 255, 0.08);
+                
             }
         """
 
@@ -88,6 +114,7 @@ class Dashboard(QMainWindow):
             }
             QPushButton:hover {
                 background-color: rgba(255,255,255,0.15);
+
             }
         """)
 

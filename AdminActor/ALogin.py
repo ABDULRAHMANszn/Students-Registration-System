@@ -3,10 +3,23 @@ from PyQt5.QtWidgets import QApplication , QMainWindow ,QLabel ,QWidget, QHBoxLa
 from PyQt5.QtGui import QIcon,QFont,QPixmap
 from PyQt5.QtCore import Qt
 from ADashboard import Dashboard
+from pathlib import Path
+sys.path.append(str(Path(__file__).parent.parent))
 
 class MainWindow(QMainWindow) :
   def __init__(self):
     super().__init__()
+
+    from deb_con import DatabaseConnect
+
+    db = DatabaseConnect()
+
+    if db.connect():
+        print("Connected!")
+    else:
+        print("Connection failed!")
+
+        
 
     self.setWindowTitle("Log in page")
     self.setGeometry(350, 200,1200 , 680)
