@@ -17,7 +17,7 @@ class DatabaseConnect:
             return False
         
         if not self.existing():
-            print("Tables missing → creating tables...")
+            print("Tables missing  creating tables...")
             self._create_tables()
         else:
             print("All tables already exist")
