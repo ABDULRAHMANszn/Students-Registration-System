@@ -1,5 +1,6 @@
 from PyQt5.QtWidgets import QWidget, QVBoxLayout, QLabel, QHBoxLayout, QFrame, QTableWidget, QHeaderView, QTableWidgetItem, QGraphicsDropShadowEffect
 from PyQt5.QtGui import QFont, QColor
+from PyQt5.QtSql import QSqlQuery, QSqlDatabase
 
 # HP CLASS
 class HomePage(QWidget):
@@ -12,37 +13,45 @@ class HomePage(QWidget):
         self.main_layout.setContentsMargins(30, 30, 30, 30)
         self.main_layout.setSpacing(30)
 
-        # Welcom (ziinah)
-        welcome = QLabel(f"Welcome back, {prof_id}")
+        # Get professor name from database
+        prof_name = self.get_prof_name()
+
+        # Welcome
+        welcome = QLabel(f"Welcome back, {prof_name}")
         welcome.setFont(QFont("Arial", 24, QFont.Bold))
         welcome.setStyleSheet("color: #0B3C5D;")
         self.main_layout.addWidget(welcome)
 
-        # metric card (ru7 ib7ath 3anhum ya battikh 7aj tesal ktir)
+        # Metric cards
         cards_layout = QHBoxLayout()
         cards_layout.setSpacing(20)
 
-        # c1
-        self.card1 = self.create_card("Pending Approvals", "12", "#E74C3C") 
+        # Get real data from database
+        pending = self.get_pending_approvals()
+        courses = self.get_active_courses()
+        students = self.get_total_students()
+
+        # c1 - Pending Approvals
+        self.card1 = self.create_card("Pending Approvals", str(pending), "#E74C3C") 
         cards_layout.addWidget(self.card1)
 
-        # c2
-        self.card2 = self.create_card("Active Courses", "3", "#27AE60")
+        # c2 - Active Courses
+        self.card2 = self.create_card("Active Courses", str(courses), "#27AE60")
         cards_layout.addWidget(self.card2)
 
-        # c3
-        self.card3 = self.create_card("Total Students", "84", "#F39C12")
+        # c3 - Total Students (advisees)
+        self.card3 = self.create_card("Total Students", str(students), "#F39C12")
         cards_layout.addWidget(self.card3)
 
         self.main_layout.addLayout(cards_layout)
 
-        # taqwim
+        # Schedule title
         lbl_schedule = QLabel("Today's Schedule")
         lbl_schedule.setFont(QFont("Arial", 18, QFont.Bold))
         lbl_schedule.setStyleSheet("color: #0B3C5D; margin-top: 20px;")
         self.main_layout.addWidget(lbl_schedule)
 
-        # taqwil table
+        # Schedule table
         self.schedule_table = QTableWidget()
         self.schedule_table.setColumnCount(3)
         self.schedule_table.setHorizontalHeaderLabels(["Time", "Course", "Room"])
@@ -62,19 +71,113 @@ class HomePage(QWidget):
             }
         """)
         
-        # random ma3lumat for tasting (dummy info)
-        data = [
-            ("09:00 - 10:50", "Database Systems", "B204"),
-            ("13:00 - 14:50", "Intro to CS", "A101"),
-        ]
+        # Load schedule data
+        self.load_schedule()
+
+        self.main_layout.addWidget(self.schedule_table)
+
+    def get_prof_name(self):
+        """Get professor name from database."""
+        db = QSqlDatabase.database("main_connection")
+        query = QSqlQuery(db)
+        query.prepare("SELECT Instructor_Name FROM INSTRUCTORS WHERE Instructor_Id = ?")
+        query.addBindValue(self.prof_id)
         
-        self.schedule_table.setRowCount(len(data))
-        for row, (time, course, room) in enumerate(data):
+        if query.exec_() and query.next():
+            return query.value(0)
+        return "Professor"
+
+    def get_pending_approvals(self):
+        """Count pending registration approvals for students this professor advises."""
+        db = QSqlDatabase.database("main_connection")
+        query = QSqlQuery(db)
+        query.prepare("""
+            SELECT COUNT(*) 
+            FROM STUDENTS_REGISTRATIONS sr
+            JOIN STUDENTS s ON sr.Student_Id = s.Student_Id
+            WHERE s.Advisor_Id = ? AND sr.Status = 'Pending'
+        """)
+        query.addBindValue(self.prof_id)
+        
+        if query.exec_() and query.next():
+            return query.value(0)
+        return 0
+
+    def get_active_courses(self):
+        """Count sections this professor is currently teaching."""
+        db = QSqlDatabase.database("main_connection")
+        query = QSqlQuery(db)
+        query.prepare("""
+            SELECT COUNT(*) 
+            FROM SECTIONS 
+            WHERE Instructor_Id = ?
+        """)
+        query.addBindValue(self.prof_id)
+        
+        if query.exec_() and query.next():
+            return query.value(0)
+        return 0
+
+    def get_total_students(self):
+        """Count students this professor advises."""
+        db = QSqlDatabase.database("main_connection")
+        query = QSqlQuery(db)
+        query.prepare("""
+            SELECT COUNT(*) 
+            FROM STUDENTS 
+            WHERE Advisor_Id = ?
+        """)
+        query.addBindValue(self.prof_id)
+        
+        if query.exec_() and query.next():
+            return query.value(0)
+        return 0
+
+    def load_schedule(self):
+        """Load professor's teaching schedule."""
+        db = QSqlDatabase.database("main_connection")
+        query = QSqlQuery(db)
+        query.prepare("""
+            SELECT 
+                sec.Time,
+                c.Course_Code + ' - ' + c.Course_Name AS Course,
+                cl.Building + ' ' + cl.Room_Number AS Room
+            FROM SECTIONS sec
+            JOIN COURSES c ON sec.Course_Id = c.Course_Id
+            JOIN CLASSROOMS cl ON sec.Room_Id = cl.Room_Id
+            WHERE sec.Instructor_Id = ?
+            ORDER BY sec.Time
+        """)
+        query.addBindValue(self.prof_id)
+        
+        if not query.exec_():
+            print("Error loading schedule:", query.lastError().text())
+            return
+        
+        # Clear existing rows
+        self.schedule_table.setRowCount(0)
+        
+        # Add data to table
+        row = 0
+        while query.next():
+            self.schedule_table.insertRow(row)
+            
+            time = query.value(0)
+            course = query.value(1)
+            room = query.value(2)
+            
             self.schedule_table.setItem(row, 0, QTableWidgetItem(time))
             self.schedule_table.setItem(row, 1, QTableWidgetItem(course))
             self.schedule_table.setItem(row, 2, QTableWidgetItem(room))
-
-        self.main_layout.addWidget(self.schedule_table)
+            
+            row += 1
+        
+        # If no schedule, show a message
+        if row == 0:
+            self.schedule_table.insertRow(0)
+            item = QTableWidgetItem("No classes scheduled")
+            item.setForeground(QColor("gray"))
+            self.schedule_table.setItem(0, 1, item)
 
     def create_card(self, title, value, color):
         card = QFrame()
@@ -87,7 +190,7 @@ class HomePage(QWidget):
         """)
         card.setFixedSize(250, 120)
         
-        # slight shadow for card (# if needed)
+        # Shadow effect
         shadow = QGraphicsDropShadowEffect()
         shadow.setBlurRadius(15)
         shadow.setColor(QColor(0, 0, 0, 30))

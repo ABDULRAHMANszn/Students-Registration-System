@@ -1,6 +1,7 @@
 from PyQt5.QtWidgets import QMainWindow, QApplication, QFrame, QPushButton, QLabel, QWidget
 from PyQt5.QtGui import QFont, QIcon, QPixmap
 from PyQt5.QtCore import Qt, QSize
+from PyQt5.QtSql import QSqlQuery, QSqlDatabase  # ADD THIS IMPORT
 import sys
 
 # IMPORT YOUR PAGES (Classes from the pages folder)
@@ -12,10 +13,12 @@ from pages.profile_page import ProfilePage
 
 # MAIN DASHBOARD
 class ProfessorDashboard(QMainWindow):
-    def __init__(self, prof_name="Professor"):
+    def __init__(self, prof_id):
         super().__init__()
 
-        self.prof_name = prof_name
+        self.prof_id = prof_id
+        self.prof_name = self.get_professor_name()  # ADD THIS LINE
+        
         self.setFixedSize(1244, 700)
         self.setWindowTitle("Professor Dashboard")
         self.setWindowIcon(QIcon("assets/icon.png"))
@@ -23,7 +26,21 @@ class ProfessorDashboard(QMainWindow):
         self.buildUI()
         
         # default load hp
-        self.loadPage(HomePage(self.prof_name))
+        self.loadPage(HomePage(self.prof_id))
+
+    def get_professor_name(self):
+        """Fetch professor name from database using prof_id."""
+        db = QSqlDatabase.database("main_connection")
+        
+        query = QSqlQuery(db)
+        query.prepare("SELECT Instructor_Name FROM INSTRUCTORS WHERE Instructor_Id = ?")
+        query.addBindValue(self.prof_id)
+        
+        if query.exec_() and query.next():
+            return query.value(0)
+        else:
+            print("Failed to fetch professor name")
+            return "Professor"  # Default fallback
 
     def buildUI(self):
         # right
@@ -44,11 +61,12 @@ class ProfessorDashboard(QMainWindow):
         logo.setPixmap(pixmap)
         logo.setGeometry(50, 30, pixmap.width(), pixmap.height())
 
-        # Prof label name
-        # name_label = QLabel(self.prof_name, self.left_frame)
-        # name_label.setFont(QFont("Arial", 20))
-        # name_label.setStyleSheet("color: white;")
-        # name_label.setGeometry(60, 210, 200, 50)
+        # Prof label name (NOW ENABLED!)
+        name_label = QLabel(f"Welcome, {self.prof_name}!", self.left_frame)
+        name_label.setFont(QFont("Arial", 14))
+        name_label.setStyleSheet("color: white;")
+        name_label.setAlignment(Qt.AlignCenter)
+        name_label.setGeometry(10, 220, 280, 30)
 
         # button custom
         self.menu_style = """
@@ -82,11 +100,11 @@ class ProfessorDashboard(QMainWindow):
         self.btn_signout.setIconSize(QSize(22, 22))
 
         # SWITCH PAGE
-        self.btn_home.clicked.connect(lambda: self.loadPage(HomePage(self.prof_name)))
-        self.btn_approve.clicked.connect(lambda: self.loadPage(ApproveCoursesPage()))
-        self.btn_courses.clicked.connect(lambda: self.loadPage(MyCoursesPage()))
-        self.btn_marks.clicked.connect(lambda: self.loadPage(MarksPage()))
-        self.btn_profile.clicked.connect(lambda: self.loadPage(ProfilePage()))
+        self.btn_home.clicked.connect(lambda: self.loadPage(HomePage(self.prof_id)))
+        self.btn_approve.clicked.connect(lambda: self.loadPage(ApproveCoursesPage(self.prof_id)))
+        self.btn_courses.clicked.connect(lambda: self.loadPage(MyCoursesPage(self.prof_id)))
+        self.btn_marks.clicked.connect(lambda: self.loadPage(MarksPage(self.prof_id)))
+        self.btn_profile.clicked.connect(lambda: self.loadPage(ProfilePage(self.prof_id)))
         
         # signout conn
         self.btn_signout.clicked.connect(self.sign_out)
@@ -115,6 +133,6 @@ class ProfessorDashboard(QMainWindow):
 
 if __name__ == "__main__":
     app = QApplication(sys.argv)
-    window = ProfessorDashboard("Dr. Salman")
+    window = ProfessorDashboard(prof_id=1)
     window.show()
     sys.exit(app.exec_())
