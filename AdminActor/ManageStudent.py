@@ -1,7 +1,7 @@
 from PyQt5.QtWidgets import QWidget, QLabel, QPushButton, QTableWidget, QTableWidgetItem, QHeaderView , QMessageBox
 from PyQt5.QtGui import QFont
-from AddStudent import AddStudents
-from EditStudent import EditStudents
+from AdminActor.AddStudent import AddStudents
+from AdminActor.EditStudent import EditStudents
 
 class ManageStudents(QWidget):
     def __init__(self):

@@ -4,6 +4,7 @@ from PyQt5.QtGui import QIcon,QFont,QPixmap
 from PyQt5.QtCore import Qt
 
 import os
+from AdminActor.ADashboard import Dashboard
 from pathlib import Path
 sys.path.append(str(Path(__file__).parent.parent))
 from AdminActor.ADashboard import Dashboard

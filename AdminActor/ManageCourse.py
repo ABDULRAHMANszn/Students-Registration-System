@@ -1,7 +1,7 @@
 from PyQt5.QtWidgets import QWidget, QLabel, QPushButton, QTableWidget, QTableWidgetItem, QHeaderView , QMessageBox
 from PyQt5.QtGui import QFont
-from AddCourse import AddCourses
-from EditCourse import EditCourses
+from AdminActor.AddCourse import AddCourses
+from AdminActor.EditCourse import EditCourses
 
 class ManageCourses(QWidget):
     def __init__(self):

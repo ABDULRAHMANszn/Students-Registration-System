@@ -1,7 +1,7 @@
 from PyQt5.QtWidgets import QWidget, QLabel, QPushButton, QTableWidget, QTableWidgetItem, QHeaderView , QMessageBox
 from PyQt5.QtGui import QFont
-from AddStaff import AddStaff
-from EditStaff import EditStaff
+from AdminActor.AddStaff import AddStaff
+from AdminActor.EditStaff import EditStaff
 
 class ManageStaff(QWidget):
     def __init__(self):

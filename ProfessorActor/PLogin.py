@@ -4,7 +4,79 @@ sys.path.append(project_root)
 from deb_con import DatabaseConnect
 from PyQt5.QtWidgets import (
     QApplication, QMainWindow, QLabel, QWidget,
-    QHBoxLayout, QFrame, QLineEdit, QPushButton
+    QHBoxLayout, QFrame, QLineEdit, QPushButton )
+from PyQt5.QtWidgets import QApplication , QMainWindow ,QLabel ,QWidget, QHBoxLayout,QFrame,QLineEdit,QPushButton
+from PyQt5.QtGui import QIcon,QFont,QPixmap
+from PyQt5.QtCore import Qt
+
+
+class MainWindow(QMainWindow) :
+  def __init__(self):
+    super().__init__()
+
+    self.setWindowTitle("Log in page")
+    self.setGeometry(350, 200,1200 , 680)
+    self.setWindowIcon(QIcon("assets/icon.png"))
+
+
+    self.lblimage = QLabel(self)
+    self.lblimage.setGeometry(450, 50,280,120)
+    self.image=QPixmap("assets/image.png")
+    self.lblimage.setPixmap(self.image)
+    self.lblimage.setScaledContents(True)
+
+    self.createDivider("Professor", 100, 200, 1000)
+    self.lblsn = QLabel("Professor Number",self)
+    self.lesn = QLineEdit(self)
+    self.lblp = QLabel("Password",self)    
+    self.lep = QLineEdit(self)    
+    self.blogin = QPushButton("Log in",self)
+    
+    self.blogin.clicked.connect(self.login)
+    self.initUI()
+
+
+  
+  def login(self):
+
+    from dashboard import ProfessorDashboard 
+
+    self.dashboard = ProfessorDashboard(prof_name=self.lesn.text())
+    self.dashboard.show()
+    
+    self.hide()
+
+
+
+
+
+       
+
+
+
+
+  def initUI(self):
+    self.lblp.setFont(QFont("Arial", 20, QFont.Bold)) 
+    self.lblsn.setFont(QFont("Arial", 20, QFont.Bold))
+
+    self.lblsn.setGeometry(350, 250,500,100)
+    self.lesn.setGeometry(350, 350 ,500,40)
+    self.lblp.setGeometry(350, 400,500,100)
+    self.lep.setGeometry(350, 500 ,500,40)
+    self.blogin.setGeometry(1000, 550,150,100)
+
+
+    self.lblsn.setStyleSheet("color: #196297; font-size: 30px; font-weight: bold;")
+    self.lesn.setStyleSheet("font-size: 25px;")
+    self.lblp.setStyleSheet("color: #196297; font-size: 30px; font-weight: bold;")
+    self.lep.setStyleSheet("font-size: 25px;")
+    self.blogin.setStyleSheet(
+    "font-size: 30px;"
+    "font-family: Arial;"
+    "padding: 5px 20px;"
+    "margin: 10px;"
+    "border: 3px solid #196297;"
+    "border-radius: 15px;"
 )
 from PyQt5.QtGui import QIcon, QFont, QPixmap
 from PyQt5.QtCore import Qt

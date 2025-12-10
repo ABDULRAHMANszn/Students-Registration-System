@@ -6,9 +6,9 @@ from PyQt5.QtWidgets import (
 )
 from PyQt5.QtGui import QFont, QPixmap, QIcon
 from PyQt5.QtCore import Qt, QSize
-from ManageStudent import ManageStudents
-from ManageStaff import ManageStaff
-from ManageCourse import ManageCourses
+from AdminActor.ManageStudent import ManageStudents
+from AdminActor.ManageStaff import ManageStaff
+from AdminActor.ManageCourse import ManageCourses
 from PyQt5.QtSql import QSqlDatabase
 
 
