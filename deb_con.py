@@ -20,6 +20,8 @@ class DatabaseConnect:
             print("Tables missing  creating tables...")
             self._create_tables()
         else:
+            self._create_tables()
+
             print("All tables already exist")
 
         return True    
@@ -70,6 +72,7 @@ class DatabaseConnect:
         if not query.exec_(sql):
             print("SQL error:", query.lastError().text())
             print("Statement was:\n", sql)
+        return query
 
     def _create_tables(self) -> None:
         """
@@ -130,10 +133,10 @@ class DatabaseConnect:
                     Instructor_Id    INT IDENTITY(1,1) PRIMARY KEY,
                     Instructor_Name  NVARCHAR(100) NOT NULL,
                     Instructor_Email NVARCHAR(100) NOT NULL UNIQUE,
-                    Department_Id    INT NOT NULL,
-                    FOREIGN KEY REFERENCES dbo.DEPARTMENTS(Department_Id)
+                    Department_Id INT NOT NULL,
                     User_Id INT NOT NULL,
-                    FOREIGN KEY REFERENCES dbo.USERS(User_Id)
+                    FOREIGN KEY (Department_Id) REFERENCES dbo.DEPARTMENTS(Department_Id),
+                    FOREIGN KEY (User_Id) REFERENCES dbo.USERS(User_Id)
 
                 );
             END

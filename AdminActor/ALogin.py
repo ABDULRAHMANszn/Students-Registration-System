@@ -1,26 +1,19 @@
-import sys
+import sys 
 from PyQt5.QtWidgets import QApplication , QMainWindow ,QLabel ,QWidget, QHBoxLayout,QFrame,QLineEdit,QPushButton
 from PyQt5.QtGui import QIcon,QFont,QPixmap
 from PyQt5.QtCore import Qt
-
-import os
 from pathlib import Path
 sys.path.append(str(Path(__file__).parent.parent))
 from AdminActor.ADashboard import Dashboard
 
+sys.path.append(str(Path(__file__).parent.parent))
 from deb_con import DatabaseConnect
-
 class MainWindow(QMainWindow) :
   def __init__(self):
     super().__init__()
-
     
-    self.db = DatabaseConnect()
-    self.db.initialize()
-
-
-
-        
+    self.dp = DatabaseConnect()
+    self.dp.initialize()
 
     self.setWindowTitle("Log in page")
     self.setGeometry(350, 200,1200 , 680)
@@ -47,9 +40,11 @@ class MainWindow(QMainWindow) :
      pass
        
   def open_dashboard(self):
-        self.dashboard_window = Dashboard(self.db)
+    
+        self.dashboard_window = Dashboard(self.dp)
         self.dashboard_window.show()
         self.close()
+  
      
 
   def login_btn_clicked(self):
