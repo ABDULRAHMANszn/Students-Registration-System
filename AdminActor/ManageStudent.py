@@ -1,24 +1,55 @@
-from PyQt5.QtWidgets import QWidget, QLabel, QPushButton, QTableWidget, QTableWidgetItem, QHeaderView , QMessageBox
+from PyQt5.QtWidgets import QWidget, QLabel, QTableView,QVBoxLayout,QPushButton, QHBoxLayout,QTableWidget, QTableWidgetItem, QHeaderView , QMessageBox
 from PyQt5.QtGui import QFont
-from AdminActor.AddStudent import AddStudents
-from AdminActor.EditStudent import EditStudents
+from AdminActor.Student.AddStudent import AddStu
+from AdminActor.Major.EditMaj import EditMaj
+from PyQt5.QtCore import Qt
 
-class ManageStudents(QWidget):
-    def __init__(self):
+from PyQt5.QtSql import QSqlDatabase, QSqlTableModel,QSqlQuery
+
+
+class ManageStu(QWidget):
+    def __init__(self,dp):
         super().__init__()
+        self.dp=dp
 
-        self.title = QLabel("Manage Students" , self)  
+      
+
+        self.model = QSqlTableModel(None, QSqlDatabase.database("main_connection"))
+        self.model.setTable("STUDENTS")  
+        self.model.setEditStrategy(QSqlTableModel.OnFieldChange)
+        self.model.select()
+
+        self.view = QTableView()
+        self.view.setModel(self.model) 
+        self.view.setShowGrid(True)   # إظهار الخطوط بين الخلايا
+        self.view.setGridStyle(Qt.DashLine)  # خط متصل
+        self.view.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
+        self.view.setSortingEnabled(True)
+        self.view.horizontalHeader().setStretchLastSection(True)
+        self.view.doubleClicked.connect(self.delete_row)
+
+
+        self.main_layout = QVBoxLayout()
+        self.main_layout.setContentsMargins(30, 30, 30, 30)
+        self.main_layout.setSpacing(20)
+
+        self.btn_layout = QHBoxLayout()
+        self.btn_layout.setContentsMargins(30, 30, 30, 30)
+        self.btn_layout.setSpacing(30)
+
+
+        self.title = QLabel("Manage STUDENTS" , self)  
         self.title.setFont(QFont("Arial",24,QFont.Bold))
         self.title.setStyleSheet("color :#0B3C5D;")
-        self.title.setGeometry(40, 20, 400, 50)
 
-        self.table = QTableWidget(self)
-        self.table.setGeometry(40, 100, 820, 450)
-        self.table.setColumnCount(7)
-        self.table.setHorizontalHeaderLabels(["Student Id","Name","Emai","Major Id","User Id","Password","Advisor Id"])
 
-        header = self.table.horizontalHeader()
-        header.setSectionResizeMode(QHeaderView.Stretch)
+
+        self.main_layout.addWidget(self.title)
+        self.main_layout.addWidget(self.view)
+
+
+
+        
 
         button_style = """
                 QPushButton {
@@ -35,66 +66,60 @@ class ManageStudents(QWidget):
             """
 
         self.AddBtn = QPushButton("Add",self)
-        self.AddBtn.setGeometry(250,600,120,40)
         self.AddBtn.setStyleSheet(button_style)
         self.AddBtn.clicked.connect(self.OpenAdd)
+        self.btn_layout.addWidget(self.AddBtn)
+
 
         self.EditBtn = QPushButton("Edit",self)
-        self.EditBtn.setGeometry(400,600,120,40)
         self.EditBtn.setStyleSheet(button_style)
-        self.EditBtn.clicked.connect(self.OpenEdit)
+        self.EditBtn.clicked.connect(lambda: self.OpenEdit(self.view.currentIndex()))
+        self.btn_layout.addWidget(self.EditBtn)
 
-        self.DelBtn = QPushButton("Delete",self)
-        self.DelBtn.setGeometry(550,600,120,40)
-        self.DelBtn.setStyleSheet(button_style)
-        self.DelBtn.clicked.connect(self.OpenDel)
+
+
+        self.main_layout.addLayout(self.btn_layout)
+        self.setLayout(self.main_layout)
+
+
+
 
     def OpenAdd(self):
-        form = AddStudents()
-        form.exec_()
+      self.add_form = AddStu(self.dp,self.model)   
+      self.add_form.show()
 
-    def OpenEdit(self):
-        SelectedRow = self.table.currentRow()
-
-        if SelectedRow == -1:
-            QMessageBox.warning(self,"Error","No row selected!")
-            return 
-        IdValue = self.table.item(SelectedRow,0).text()
-        NameValue = self.table.item(SelectedRow,1).text()  
-        EmailValue = self.table.item(SelectedRow,2).text()
-        MajorId = self.table.item(SelectedRow,3).text()
-        UseridValue = self.table.item(SelectedRow,4).text()
-        PasswrdValue = self.table.item(SelectedRow,5).text()
-        AdvisoridValue = self.table.item(SelectedRow,6).text()
-
-
-        form = EditStudents(IdValue,NameValue,EmailValue,MajorId,UseridValue,PasswrdValue,AdvisoridValue)    
-        if form.exec_():
-            self.table.setItem(SelectedRow,0,QTableWidget(form.Idtxt.text()))
-            self.table.setItem(SelectedRow,1,QTableWidget(form.Nametxt.text()))
-            self.table.setItem(SelectedRow,2,QTableWidget(form.Emailtxt.text()))
-            self.table.setItem(SelectedRow,3,QTableWidget(form.Majortxt.text()))
-            self.table.setItem(SelectedRow,4,QTableWidget(form.Usertxt.text()))
-            self.table.setItem(SelectedRow,5,QTableWidget(form.Passtxt.text()))
-            self.table.setItem(SelectedRow,6,QTableWidget(form.Instxt.text()))
-
-
-
-    def OpenDel(self):
-        SelectedRow = self.table.currentRow()
-
-        if SelectedRow == -1:
-            QMessageBox.warning(self,"Error","No row selected!")
-            return 
         
-        confirm = QMessageBox.question(self,"Confirm Delete" , " Are you sure? ", QMessageBox.Yes,QMessageBox.No)
+    def OpenEdit(self,index):
+        SelectedRow = index.row()
+        if SelectedRow == -1:
+            QMessageBox.warning(self,"Error","No row selected!")
+            return 
+        self.add_form = EditMaj(self.dp,self.model,SelectedRow)   
+        self.add_form.exec_()
+
+
+    def delete_row(self, index):
+        row = index.row()
+
+        record_id = self.model.index(row, 0).data()
+
+        # if record_id is None:
+        #     return
+
+        confirm = QMessageBox.question(
+            self,
+            "Delete Row",
+            f"Are you sure you want to delete record ID: {record_id}?",
+            QMessageBox.Yes | QMessageBox.No
+        )
+
         if confirm == QMessageBox.Yes:
-            self.table.removeRow(SelectedRow)
+            
+            self.dp._exec(f"DELETE FROM STUDENTS WHERE Student_Id = {record_id}")
+            print(record_id)
+            
 
-        
-               
-
-
+            self.model.select()
         
 
 
