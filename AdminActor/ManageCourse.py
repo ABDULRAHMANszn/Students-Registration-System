@@ -1,21 +1,18 @@
 from PyQt5.QtWidgets import QWidget, QLabel, QTableView,QVBoxLayout,QPushButton, QHBoxLayout,QTableWidget, QTableWidgetItem, QHeaderView , QMessageBox
 from PyQt5.QtGui import QFont
-from AdminActor.Course.AddCourse import AddCourses
-from AdminActor.Course.EditCourse import EditCourses
 from PyQt5.QtCore import Qt
+from PyQt5.QtSql import QSqlDatabase, QSqlTableModel
+from AdminActor.Staff.AddStaff import AddStaff
+from AdminActor.Staff.EditStaff import EditStaff
 
-from PyQt5.QtSql import QSqlDatabase, QSqlTableModel,QSqlQuery
-
-
-class ManageCourses(QWidget):
+class ManageStaff(QWidget):
     def __init__(self,dp):
         super().__init__()
         self.dp=dp
-
-      
-
+        
+        
         self.model = QSqlTableModel(None, QSqlDatabase.database("main_connection"))
-        self.model.setTable("COURSES")  
+        self.model.setTable("INSTRUCTORS")  
         self.model.setEditStrategy(QSqlTableModel.OnFieldChange)
         self.model.select()
 
@@ -27,8 +24,8 @@ class ManageCourses(QWidget):
         self.view.setSortingEnabled(True)
         self.view.horizontalHeader().setStretchLastSection(True)
         self.view.doubleClicked.connect(self.delete_row)
-
-
+      
+        
         self.main_layout = QVBoxLayout()
         self.main_layout.setContentsMargins(30, 30, 30, 30)
         self.main_layout.setSpacing(20)
@@ -36,20 +33,15 @@ class ManageCourses(QWidget):
         self.btn_layout = QHBoxLayout()
         self.btn_layout.setContentsMargins(30, 30, 30, 30)
         self.btn_layout.setSpacing(30)
-
-
-        self.title = QLabel("Manage Courses" , self)  
+        
+        
+        self.title = QLabel("Manage Staff" , self)  
         self.title.setFont(QFont("Arial",24,QFont.Bold))
         self.title.setStyleSheet("color :#0B3C5D;")
-
-
-
-        self.main_layout.addWidget(self.title)
-        self.main_layout.addWidget(self.view)
-
-
-
         
+        
+        self.main_layout.addWidget(self.title)
+        self.main_layout.addWidget(self.view)  
 
         button_style = """
                 QPushButton {
@@ -66,18 +58,20 @@ class ManageCourses(QWidget):
             """
 
         self.AddBtn = QPushButton("Add",self)
+        self.AddBtn.setGeometry(250,600,120,40)
         self.AddBtn.setStyleSheet(button_style)
         self.AddBtn.clicked.connect(self.OpenAdd)
         self.btn_layout.addWidget(self.AddBtn)
 
 
         self.EditBtn = QPushButton("Edit",self)
+        self.EditBtn.setGeometry(400,600,120,40)
         self.EditBtn.setStyleSheet(button_style)
         self.EditBtn.clicked.connect(lambda: self.OpenEdit(self.view.currentIndex()))
         self.btn_layout.addWidget(self.EditBtn)
-
-
-
+        
+        
+        
         self.main_layout.addLayout(self.btn_layout)
         self.setLayout(self.main_layout)
 
@@ -85,19 +79,19 @@ class ManageCourses(QWidget):
 
 
     def OpenAdd(self):
-      self.add_form = AddCourses(self.dp,self.model)   
-      self.add_form.show()
+        self.add_form = AddStaff(self.dp,self.model)   
+        self.add_form.show()   
 
-        
     def OpenEdit(self,index):
         SelectedRow = index.row()
+
         if SelectedRow == -1:
             QMessageBox.warning(self,"Error","No row selected!")
             return 
-        self.add_form = EditCourses(self.dp,self.model,SelectedRow)   
-        self.add_form.exec_()
-
-
+        self.add_form = EditStaff(self.dp,self.model)   
+        self.add_form.show()   
+        
+          
     def delete_row(self, index):
         row = index.row()
 
@@ -115,11 +109,8 @@ class ManageCourses(QWidget):
 
         if confirm == QMessageBox.Yes:
             
-            self.dp._exec(f"DELETE FROM COURSES WHERE Course_Id = {record_id}")
+            self.dp._exec(f"DELETE FROM INSTRUCTORS WHERE  Instructor_Id = {record_id}")
             print(record_id)
             
 
             self.model.select()
-        
-
-
