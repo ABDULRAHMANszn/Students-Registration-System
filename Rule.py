@@ -1,11 +1,9 @@
 from PyQt5.QtWidgets import (
     QWidget, QLabel, QPushButton, QVBoxLayout, QApplication, QHBoxLayout
 )
-from PyQt5.QtGui import QPixmap, QFont
+from PyQt5.QtGui import QPixmap, QFont,QIcon
 from PyQt5.QtCore import Qt
 import sys
-from pathlib import Path
-sys.path.append(str(Path(__file__).parent.parent))
 from AdminActor.ALogin import MainWindow as AdminLoginWindow
 from ProfessorActor.PLogin import MainWindow as ProfLoginWindow
 from StudentActor.SLogin import MainWindow as StudentLoginWindow
@@ -19,8 +17,10 @@ class MainLoginScreen(QWidget):
         super().__init__()
 
         self.setWindowTitle("FSMVU Login")
-        self.setGeometry(350, 80, 900, 600)
+        self.setGeometry(350, 200,1200 , 680)
         self.setFixedSize(900, 600)
+        self.setWindowIcon(QIcon("assets/icon.png"))
+
 
         self.build_ui()
 

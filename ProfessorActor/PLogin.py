@@ -5,87 +5,20 @@ from deb_con import DatabaseConnect
 from PyQt5.QtWidgets import (
     QApplication, QMainWindow, QLabel, QWidget,
     QHBoxLayout, QFrame, QLineEdit, QPushButton )
-from PyQt5.QtWidgets import QApplication , QMainWindow ,QLabel ,QWidget, QHBoxLayout,QFrame,QLineEdit,QPushButton
+from PyQt5.QtWidgets import QApplication , QMainWindow ,QLabel ,QWidget, QHBoxLayout,QFrame,QLineEdit,QPushButton,QMessageBox
 from PyQt5.QtGui import QIcon,QFont,QPixmap
-from PyQt5.QtCore import Qt
-
-
-class MainWindow(QMainWindow) :
-  def __init__(self):
-    super().__init__()
-
-    self.setWindowTitle("Log in page")
-    self.setGeometry(350, 200,1200 , 680)
-    self.setWindowIcon(QIcon("assets/icon.png"))
-
-
-    self.lblimage = QLabel(self)
-    self.lblimage.setGeometry(450, 50,280,120)
-    self.image=QPixmap("assets/image.png")
-    self.lblimage.setPixmap(self.image)
-    self.lblimage.setScaledContents(True)
-
-    self.createDivider("Professor", 100, 200, 1000)
-    self.lblsn = QLabel("Professor Number",self)
-    self.lesn = QLineEdit(self)
-    self.lblp = QLabel("Password",self)    
-    self.lep = QLineEdit(self)    
-    self.blogin = QPushButton("Log in",self)
-    
-    self.blogin.clicked.connect(self.login)
-    self.initUI()
-
-
-  
-  def login(self):
-
-    from dashboard import ProfessorDashboard 
-
-    self.dashboard = ProfessorDashboard(prof_name=self.lesn.text())
-    self.dashboard.show()
-    
-    self.hide()
-
-
-
-
-
-       
-
-
-
-
-  def initUI(self):
-    self.lblp.setFont(QFont("Arial", 20, QFont.Bold)) 
-    self.lblsn.setFont(QFont("Arial", 20, QFont.Bold))
-
-    self.lblsn.setGeometry(350, 250,500,100)
-    self.lesn.setGeometry(350, 350 ,500,40)
-    self.lblp.setGeometry(350, 400,500,100)
-    self.lep.setGeometry(350, 500 ,500,40)
-    self.blogin.setGeometry(1000, 550,150,100)
-
-
-    self.lblsn.setStyleSheet("color: #196297; font-size: 30px; font-weight: bold;")
-    self.lesn.setStyleSheet("font-size: 25px;")
-    self.lblp.setStyleSheet("color: #196297; font-size: 30px; font-weight: bold;")
-    self.lep.setStyleSheet("font-size: 25px;")
-    self.blogin.setStyleSheet(
-    "font-size: 30px;"
-    "font-family: Arial;"
-    "padding: 5px 20px;"
-    "margin: 10px;"
-    "border: 3px solid #196297;"
-    "border-radius: 15px;"
-)
-from PyQt5.QtGui import QIcon, QFont, QPixmap
-from PyQt5.QtCore import Qt
+from PyQt5.QtCore import Qt,QSize
 from PyQt5.QtSql import QSqlQuery, QSqlDatabase
+from ProfessorActor.PDashboard import ProfessorDashboard
 
 
 class MainWindow(QMainWindow):
     def __init__(self):
         super().__init__()
+        
+        self.dp = DatabaseConnect()
+        self.dp.initialize()
+
 
         self.setWindowTitle("Log in page")
         self.setGeometry(350, 200, 1200, 680)
@@ -109,7 +42,13 @@ class MainWindow(QMainWindow):
         self.lep.setEchoMode(QLineEdit.Password)
 
         self.blogin = QPushButton("Log in", self)
+        self.back = QPushButton(self)
+        self.back.setIcon(QIcon("assets/back.png"))
+        self.back.setIconSize(QSize(30, 30))
+
         self.blogin.clicked.connect(self.login)
+        self.back.clicked.connect(self.reback)
+
 
         self.initUI()
 
@@ -119,69 +58,46 @@ class MainWindow(QMainWindow):
         username = self.lesn.text().strip()
         password = self.lep.text().strip()
 
-        print(f"DEBUG: Username = '{username}', Password = '{password}'")  # Debug line
-
-        if not username or not password:  # FIXED THIS LINE
-            print("Please enter username and password.")
+        if not username or not password:  
+            QMessageBox.warning(self,"Login Failed","Please enter both username and password.")
             return
 
-        db = QSqlDatabase.database("main_connection")
-        if not db.isOpen():
-            print("Database connection is NOT open.")
-            return
-
-        query = QSqlQuery(db)
-        query.prepare("""
-            SELECT User_Id, Role
-            FROM USERS
-            WHERE Username = ? AND Password = ?
-        """)
-        query.addBindValue(username)
-        query.addBindValue(password)
-
-        if not query.exec_():
-            print("SQL Error during login:", query.lastError().text())
-            return
-
-        if not query.next():
-            print("Invalid username or password.")
-            return
-
-        user_id = query.value(0)
-        role = query.value(1)
-
-        print(f"DEBUG: Found user - ID={user_id}, Role={role}")  # Debug line
-
-        if role != "Instructor":
-            print("Access denied - not an Instructor account.")
-            return
-
-        prof_query = QSqlQuery(db)
-        prof_query.prepare("SELECT Instructor_Id FROM INSTRUCTORS WHERE User_Id = ?")
-        prof_query.addBindValue(user_id)
-
-        if not prof_query.exec_():
-            print("SQL Error (Instructor Lookup):", prof_query.lastError().text())
-            return
-
-        if not prof_query.next():
-            print("Instructor record not found.")
-            return
-
-        instructor_id = prof_query.value(0)
-        print(f"LOGIN SUCCESS - Instructor ID = {instructor_id}")
 
         try:
-            from dashboard import ProfessorDashboard
-            self.dashboard = ProfessorDashboard(instructor_id)
-            self.dashboard.show()
-            self.hide()
+            query = self.dp._exec(f"""
+                SELECT User_Id
+                FROM USERS
+                WHERE Username = '{username}' AND Password = '{password}' AND role = 'Instructor'
+            """)
+
+            if not query.next():
+                QMessageBox.warning(self, "Login Failed", 
+                                  "Invalid username, password, or role.\nPlease try again.")
+                return
+            else:
+                user_id = query.value(0)
+                query = self.dp._exec(f"""
+                SELECT Instructor_Id
+                FROM INSTRUCTORS
+                WHERE User_Id = '{user_id}' 
+            """)
+                query.next()
+                instructor_id = query.value(0) 
+                QMessageBox.information(self, "Success","Login successful.")
+                self.dashboard_window = ProfessorDashboard(instructor_id,self.dp)
+                self.dashboard_window.show()
+                self.close()
+                
         except Exception as e:
-            print(f"ERROR opening dashboard: {e}")
-            import traceback
-            traceback.print_exc()
+            QMessageBox.critical(self, "Database Error", f"Error: {str(e)}")
+            print(f"Database error: {e}")
+            return
 
-
+    def reback (self):
+      from Rule import MainLoginScreen
+      self.rule = MainLoginScreen()
+      self.rule.show()
+      self.close()
 
     # ------------ GUI LAYOUT ------------
     def initUI(self):
@@ -195,6 +111,8 @@ class MainWindow(QMainWindow):
         self.lep.setGeometry(350, 500, 500, 40)
 
         self.blogin.setGeometry(1000, 550, 150, 100)
+        self.back.setGeometry(20, 10,100,100)
+
 
         self.lblsn.setStyleSheet("color: #196297; font-size: 30px; font-weight: bold;")
         self.lesn.setStyleSheet("font-size: 25px;")
@@ -208,6 +126,16 @@ class MainWindow(QMainWindow):
             "border: 3px solid #196297;"
             "border-radius: 15px;"
         )
+        self.back.setStyleSheet(
+            "font-size: 20px;"
+            "font-family: Arial;"
+            "padding: 5px 20px;"
+            "margin: 10px;"
+            "color: white;"
+            
+            "background-color: transparent"    
+        )
+
 
     def mousePressEvent(self, event):
         print("Clicked at:", event.x(), event.y())

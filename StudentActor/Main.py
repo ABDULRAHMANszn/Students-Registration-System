@@ -4,11 +4,39 @@ from PyQt5.QtWidgets import (
 from PyQt5.QtGui import QPixmap, QFont
 from PyQt5.QtCore import Qt
 import sys
+from StudentActor.Transcript import ManageTranscript
 
 class StudentMain(QWidget):
-    def __init__(self):
+    def __init__(self, dp, id):
         super().__init__()
+        
 
+
+
+
+                
+        self.dp = dp
+        self.stuID = id
+        
+        self.name = ""
+        self.number = ""
+        self.email = ""
+        self.tc = ""
+        self.majorid = ""
+        self.advisorid = ""
+        self.major_name = ""
+        self.adv_name = ""
+        self.adv_email = ""
+        
+        self.transcript = ManageTranscript(self.dp, self.stuID)
+        self.gpa = self.transcript.gpa
+        self.credits = self.transcript.cridets
+        self.stu_class = self.transcript.stu_class
+        
+
+        
+        self.database()
+        
         self.setWindowTitle("Student Dashboard")
         self.setGeometry(350, 0, 894, 700)
         self.setFixedSize(894, 700)
@@ -57,7 +85,8 @@ class StudentMain(QWidget):
 
         return card
 
-    def build_ui(self):
+    def build_ui(self): 
+      
         main = QHBoxLayout(self)
         left = QVBoxLayout()
 
@@ -90,7 +119,7 @@ class StudentMain(QWidget):
             row.addWidget(val)
             return row
         
-        r1 = make_row("Student Name:", "Abdulrahman Zeineeden")
+        r1 = make_row("Student Name:", f"{self.name}")
         info_layout.addLayout(r1)
 
         line1 = QFrame()
@@ -98,7 +127,7 @@ class StudentMain(QWidget):
         line1.setStyleSheet("color:#0B3C5D;")
         info_layout.addWidget(line1)
 
-        r2 = make_row("TC Kimlik No:", "99615614210")
+        r2 = make_row("TC Kimlik No:", f"{self.tc}")
         info_layout.addLayout(r2)
 
         line2 = QFrame()
@@ -106,7 +135,7 @@ class StudentMain(QWidget):
         line2.setStyleSheet("color:#0B3C5D;")
         info_layout.addWidget(line2)
 
-        r3 = make_row("Department:", "Software Eng")
+        r3 = make_row("Major:", f"{self.major_name}")
         info_layout.addLayout(r3)
 
         line3 = QFrame()
@@ -114,7 +143,7 @@ class StudentMain(QWidget):
         line3.setStyleSheet("color:#0B3C5D;")
         info_layout.addWidget(line3)
 
-        r4 = make_row("Student Number:", "2321051355")
+        r4 = make_row("Student Number:", f"{self.number}")
         info_layout.addLayout(r4)
 
         line4 = QFrame()
@@ -122,7 +151,7 @@ class StudentMain(QWidget):
         line4.setStyleSheet("color:#0B3C5D;")
         info_layout.addWidget(line4)
 
-        r5 = make_row("E-Posta:", "abood@gmail.com")
+        r5 = make_row("E-Posta:", f"{self.email}")
         info_layout.addLayout(r5)
 
         line5 = QFrame()
@@ -130,7 +159,7 @@ class StudentMain(QWidget):
         line5.setStyleSheet("color:#0B3C5D;")
         info_layout.addWidget(line5)
 
-        r6 = make_row("Advisor Name:", "Burcu Biktas")
+        r6 = make_row("Advisor Name:", f"{self.adv_name}")
         info_layout.addLayout(r6)
 
         line6 = QFrame()
@@ -138,7 +167,7 @@ class StudentMain(QWidget):
         line6.setStyleSheet("color:#0B3C5D;")
         info_layout.addWidget(line6)
 
-        r7 = make_row("Advisor E-Posta:", "bbbb@gmail.com")
+        r7 = make_row("Advisor E-Posta:", f"{self.adv_email}")
         info_layout.addLayout(r7)
 
         left.addWidget(info_box)
@@ -147,14 +176,10 @@ class StudentMain(QWidget):
         
         gpa_row = QHBoxLayout()
         
-        gpa1 = self.make_card("gpa.png", "Term GPA", "3.50")
-        gpa2 = self.make_card("tgpa.png", "Total GPA", "3.50")
+        gpa2 = self.make_card("tgpa.png", "Total GPA", str(self.gpa))
         
-        gpa1.setFixedSize(250, 110)
         gpa2.setFixedSize(250, 110)
         
-        gpa_row.addWidget(gpa1)
-        gpa_row.addSpacing(20)
         gpa_row.addWidget(gpa2)
         
         left.addLayout(gpa_row)
@@ -164,22 +189,61 @@ class StudentMain(QWidget):
         right = QVBoxLayout()
         right.setContentsMargins(0, 120, 0, 0)
         
-        card1 = self.make_card("academic.png", "Year information", "1. Year")
+        card1 = self.make_card("academic.png", "Year information", self.stu_class)
         right.addWidget(card1)
 
-        card2 = self.make_card("learn.png", "Term Credits", "37 / 45")
-        right.addWidget(card2)
+        
 
-        card3 = self.make_card("totall.png", "Total Credits", "99/250")
+        card3 = self.make_card("totall.png", "Total Credits", f"{self.credits}/250")
         right.addWidget(card3)
 
         right.addStretch(1)
 
         main.addLayout(left)
         main.addLayout(right)
+        
+    def database(self):
+        # Fix: SELECT instead of SELECTE
+        sql = f"""SELECT Student_Name,Student_Number,Student_Email, TC_Kimlik, Major_Id, Advisor_Id 
+                  FROM STUDENTS 
+                  WHERE Student_Id = '{self.stuID}'"""
+        
+        query = self.dp._exec(sql)
+        
+        # You need to move to the first result
+        if query.next():
+            self.name = query.value(0)
+            self.number = query.value(1)
+            self.email = query.value(2)
+            self.tc = query.value(3)  # Convert to string for display
+            self.majorid = query.value(4)
+            self.advisorid = query.value(5)
+        else:
+            print("No student found with ID:", self.stuID)
+            return
+        
+        # Fix: SELECT instead of SELECTE
+        sql = f"""SELECT Major_Name
+                  FROM MAJORS 
+                  WHERE Major_Id = '{self.majorid}'"""
+        
+        query = self.dp._exec(sql)
+        if query.next():
+            self.major_name = query.value(0)
+        else:
+            self.major_name = "Unknown"
+        
+        # Fix: SELECT instead of SELECTE
+        sql = f"""SELECT Instructor_Name,Instructor_Email
+                  FROM INSTRUCTORS 
+                  WHERE Instructor_Id = '{self.advisorid}'"""
+        
+        query = self.dp._exec(sql)
+        if query.next():
+            self.adv_name = query.value(0)
+            self.adv_email = query.value(1)
+        else:
+            self.adv_name = "Unknown"
+            self.adv_email = "Unknown"
 
-if __name__ == "__main__":
-    app = QApplication(sys.argv)
-    w = StudentMain()
-    w.show()
-    sys.exit(app.exec_())
+

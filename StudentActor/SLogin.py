@@ -1,11 +1,17 @@
 import sys
-from PyQt5.QtWidgets import QApplication , QMainWindow ,QLabel ,QWidget, QHBoxLayout,QFrame,QLineEdit,QPushButton
+from PyQt5.QtWidgets import QApplication , QMainWindow ,QLabel ,QWidget, QHBoxLayout,QFrame,QLineEdit,QPushButton,QMessageBox
 from PyQt5.QtGui import QIcon,QFont,QPixmap
-from PyQt5.QtCore import Qt
+from PyQt5.QtCore import Qt,QSize
+from StudentActor.SDashboard import DASHBOARD
+from deb_con import DatabaseConnect
+
 
 class MainWindow(QMainWindow) :
   def __init__(self):
     super().__init__()
+    
+    self.dp = DatabaseConnect()
+    self.dp.initialize()
 
     self.setWindowTitle("Log in page")
     self.setGeometry(350, 200,1200 , 680)
@@ -24,14 +30,74 @@ class MainWindow(QMainWindow) :
     self.lblp = QLabel("Password",self)    
     self.lep = QLineEdit(self)    
     self.blogin = QPushButton("Log in",self)
+    self.back = QPushButton(self)
+    self.back.setIcon(QIcon("assets/back.png"))
+    self.back.setIconSize(QSize(30, 30))
     
     self.blogin.clicked.connect(self.login)
+    self.back.clicked.connect(self.reback)
+
     self.initUI()
 
   def login (self):
-     pass
-       
+        username = self.lesn.text().strip()
+        password = self.lep.text().strip()
 
+        if not username or not password:  
+            QMessageBox.warning(self,"Login Failed","Please enter both username and password.")
+            return
+
+
+        try:
+            query = self.dp._exec(f"""
+                SELECT User_Id
+                FROM USERS
+                WHERE Username = '{username}' AND Password = '{password}' AND role = 'Student'
+            """)
+
+            if not query.next():
+                QMessageBox.warning(self, "Login Failed", 
+                                  "Invalid username, password, or role.\nPlease try again.")
+                return
+            else:
+                user_id = query.value(0)
+                
+              
+                try:
+                    
+                    query = self.dp._exec(f"""
+                              SELECT Student_Id
+                              FROM STUDENTS
+                              WHERE User_Id = '{user_id}' 
+                          """)
+                    if query.next():
+                        Student_Id = query.value(0)
+                        QMessageBox.information(self, "Success", "Login successful.")
+                        
+                        self.dashboard_window = DASHBOARD(self.dp, Student_Id)
+                        self.dashboard_window.show()
+                        self.close()
+                    else:
+                        QMessageBox.warning(
+                                            self, 
+                                            "Student Not Found", 
+                                            "No student found with that information.\nPlease contact IT Service for assistance."
+                                        )
+                        return
+                 
+                except Exception as e:
+                    QMessageBox.critical(self, "Error", f"An error occurred: {str(e)}")
+                                
+        except Exception as e:
+            QMessageBox.critical(self, "Database Error", f"Error: {str(e)}")
+            print(f"Database error: {e}")
+            return
+       
+  def reback (self):
+      from Rule import MainLoginScreen
+      self.rule = MainLoginScreen()
+      self.rule.show()
+      self.close()   
 
 
 
@@ -44,6 +110,8 @@ class MainWindow(QMainWindow) :
     self.lblp.setGeometry(350, 400,500,100)
     self.lep.setGeometry(350, 500 ,500,40)
     self.blogin.setGeometry(1000, 550,150,100)
+    self.back.setGeometry(20, 10,100,100)
+
 
 
     self.lblsn.setStyleSheet("color: #196297; font-size: 30px; font-weight: bold;")
@@ -58,6 +126,16 @@ class MainWindow(QMainWindow) :
     "border: 3px solid #196297;"
     "border-radius: 15px;"
 )
+    self.back.setStyleSheet(
+    "font-size: 20px;"
+    "font-family: Arial;"
+    "padding: 5px 20px;"
+    "margin: 10px;"
+    "color: white;"
+    
+    "background-color: transparent"    
+)
+
 
   
     

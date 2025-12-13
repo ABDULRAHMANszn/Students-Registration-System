@@ -1,19 +1,38 @@
 from PyQt5.QtWidgets import (
     QWidget, QLabel, QFrame, QVBoxLayout, QHBoxLayout,
-    QApplication, QTableWidget, QTableWidgetItem
+    QApplication, QTableWidget, QTableWidgetItem,QMessageBox,QTableView
 )
-from PyQt5.QtGui import QPixmap, QFont
+from PyQt5.QtGui import QPixmap, QFont,QIcon
 from PyQt5.QtCore import Qt
+from PyQt5.QtSql import QSqlDatabase, QSqlTableModel,QSqlQueryModel
+
 import sys
 
 
-class TranscriptGUI(QWidget):
-    def __init__(self):
+class ManageTranscript(QWidget):
+    def __init__(self,dp,id):
         super().__init__()
+        
+        self.dp = dp
+        self.stuID=id
+        
+        
+        self.name = ""
+        self.number = ""
+        self.email = ""
+        self.tc = ""
+        self.majorid = ""
+        self.advisorid = ""
+        self.major_name = ""
+        self.adv_name = ""
+        self.adv_email = ""
+        self.cridets = 0
+
 
         self.setWindowTitle("Transcript")
         self.setGeometry(350, 0, 894, 700)
         self.setFixedSize(894, 700)
+        self.setWindowIcon(QIcon("assets/icon.png"))
 
         self.build_ui()
 
@@ -22,7 +41,12 @@ class TranscriptGUI(QWidget):
         layout.setContentsMargins(10, 10, 10, 10)
         layout.setSpacing(8)
 
-       
+        self.database()
+        self.gpa=self.calculate_gpa()
+        self.stu_class=self.get_student_class(self.cridets)
+
+
+
 
         header_widget = QWidget()
         header_layout = QHBoxLayout(header_widget)
@@ -80,17 +104,17 @@ class TranscriptGUI(QWidget):
         left_info = QVBoxLayout()
         left_info.setSpacing(2)
 
-        left_info.addLayout(self.make_info_row("Student Name:", "Abdulrahman Zeineeden"))
-        left_info.addLayout(self.make_info_row("TC Kimlik No:", "99615614210"))
-        left_info.addLayout(self.make_info_row("DepStudent No:", "2321051355"))
-        left_info.addLayout(self.make_info_row("Department:", "Software Eng"))
-        left_info.addLayout(self.make_info_row("Class:", "2"))
+        left_info.addLayout(self.make_info_row("Student Name:", f"{self.name}"))
+        left_info.addLayout(self.make_info_row("TC Kimlik No:", f"{self.tc}"))
+        left_info.addLayout(self.make_info_row("DepStudent No:", f"{self.number}"))
+        left_info.addLayout(self.make_info_row("Major:", f"{self.major_name}"))
+        left_info.addLayout(self.make_info_row("Class:",f"{self.stu_class}" ))
 
         # RIGHT INFO
         right_info = QVBoxLayout()
         right_info.setSpacing(2)
 
-        right_info.addLayout(self.make_info_row("GPA:", "3.50"))
+        right_info.addLayout(self.make_info_row("GPA:", "3.5"))
         right_info.addLayout(self.make_info_row("Student State:", "Active"))
         right_info.addLayout(self.make_info_row("Program Type:", "Bachelor's"))
         right_info.addLayout(self.make_info_row("Preparatory Success Status:", "Sucess"))
@@ -106,53 +130,60 @@ class TranscriptGUI(QWidget):
         info_layout.addWidget(photo)
 
         layout.addWidget(info_frame)
+        
+        self.model = QSqlQueryModel()
+
+        sql = f"""
+                SELECT
+                    
+                    C.Course_Code,
+                    C.Course_Name,
+                    C.Course_Type,
+                    sem.Year,
+                    sem.Term,
+                    C.Course_Credits,
+                    G.Grade_Letter            
+                FROM SECTIONS S
+                JOIN COURSES C ON S.Course_Id = C.Course_Id
+                JOIN SEMESTERS sem ON sem.Sem_Id = S.Sem_Id
+                JOIN STUDENTS_REGISTRATIONS R ON R.Section_Id = S.Section_Id
+                LEFT JOIN GRADES G ON R.Reg_Id = G.Reg_Id
+                WHERE R.Student_Id= '{self.stuID}' And G.Grade_Letter IS NOT NULL
+                ORDER BY S.Sem_Id ASC
+                """
+      
+            
+        self.model.setQuery(sql, QSqlDatabase.database("main_connection"))
+        if not self.model.query().isActive():
+            error = self.model.lastError().text()
+            QMessageBox.critical(self, "Query Error", f"Failed to execute query:\n{error}")
+
+
+        self.view = QTableView()
+        self.view.setModel(self.model)
+        self.view.setShowGrid(True)
+        self.view.setGridStyle(Qt.DashLine)
+        self.view.resizeColumnsToContents()
+        self.view.setSortingEnabled(True)
+        self.view.horizontalHeader().setStretchLastSection(True)
+        layout.addWidget(self.view)
+
 
        
-        table = QTableWidget()
-        table.setRowCount(3)
-        table.setColumnCount(7)
-        table.setHorizontalHeaderLabels([ "Course Code", "Course Name", "T", "C/E", "ECTS", "Credit", "Grade"])
-
-        table.setFixedHeight(380)
-
-        table.setColumnWidth(0, 110)
-        table.setColumnWidth(1, 260)
-        table.setColumnWidth(2, 40)
-        table.setColumnWidth(3, 50)
-        table.setColumnWidth(4, 60)
-        table.setColumnWidth(5, 60)
-        table.setColumnWidth(6, 60)
-
-        table.verticalHeader().setDefaultSectionSize(24)
-
-        data = [
-            ["ING22012E", "Advanced English II", "Z", "3", "3", "2", "AA"],
-            ["USA19102E", "Turkish Language II", "Z", "2", "2", "2", "BB"],
-            ["MAT22126E", "Linear Algebra", "Z", "5", "3", "3", "BB"]
-        ]
-
-        for r in range(3):
-            for c in range(7):
-                item = QTableWidgetItem(data[r][c])
-                table.setItem(r, c, item)
-
-        layout.addWidget(table)
-
+       
         
         summary = QVBoxLayout()
         summary.setSpacing(2)
 
-        s1 = QLabel("Dönem AKTS / Kredi : 31 / 19")
+        s1 = QLabel(f"Total Credits : {self.cridets}/ 240")
         s1.setFont(QFont("Arial", 11))
 
-        s2 = QLabel("D.N.O : 3.55")
-        s2.setFont(QFont("Arial", 11))
+        
 
-        s3 = QLabel("A.G.N.O : 3.55")
+        s3 = QLabel(f"A.G.N.O : {str(self.gpa)}")
         s3.setFont(QFont("Arial", 11))
 
         summary.addWidget(s1)
-        summary.addWidget(s2)
         summary.addWidget(s3)
 
         layout.addLayout(summary)
@@ -172,10 +203,110 @@ class TranscriptGUI(QWidget):
         row.addStretch()
 
         return row
+    def database(self):
+        sql = f"""SELECT Student_Name,Student_Number,Student_Email, TC_Kimlik, Major_Id, Advisor_Id 
+                  FROM STUDENTS 
+                  WHERE Student_Id = '{self.stuID}'"""
+        
+        query = self.dp._exec(sql)
+        
+        if query.next():
+            self.name = query.value(0)
+            self.number = query.value(1)
+            self.email = query.value(2)
+            self.tc = query.value(3)  # Convert to string for display
+            self.majorid = query.value(4)
+            self.advisorid = query.value(5)
+        else:
+            print("No student found with ID:", self.stuID)
+            return
+        
+        # Fix: SELECT instead of SELECTE
+        sql = f"""SELECT Major_Name
+                  FROM MAJORS 
+                  WHERE Major_Id = '{self.majorid}'"""
+        
+        query = self.dp._exec(sql)
+        if query.next():
+            self.major_name = query.value(0)
+        else:
+            self.major_name = "Unknown"
+        # Fix: SELECT instead of SELECTE
+        sql = f"""SELECT COALESCE(SUM(C.Course_Credits), 0)
+                  FROM COURSES C
+                  JOIN SECTIONS S
+                  ON   S.Course_Id = C.Course_Id
+                  JOIN STUDENTS_REGISTRATIONS R
+                  ON   R.Section_Id=S.Section_Id
+                  WHERE Student_Id = '{self.stuID}'
+                  AND Status = 'Approved'
+                  """
+        
+        query = self.dp._exec(sql)
+        query.next()
+        self.cridets = int(query.value(0))
+        
+        sql = f"""SELECT Instructor_Name,Instructor_Email
+                  FROM INSTRUCTORS 
+                  WHERE Instructor_Id = '{self.advisorid}'"""
+        
+        query = self.dp._exec(sql)
+        if query.next():
+            self.adv_name = query.value(0)
+            self.adv_email = query.value(1)
+        else:
+            self.adv_name = "Unknown"
+            self.adv_email = "Unknown"
 
 
-if __name__ == "__main__":
-    app = QApplication(sys.argv)
-    w = TranscriptGUI()
-    w.show()
-    sys.exit(app.exec_())
+
+    def get_student_class(self, credits):
+      if credits < 60:
+          return "1. class"
+      elif credits < 120:
+          return "2. class"
+      elif credits < 180:
+          return "3. class"
+      else:
+          return "4. class"
+    def calculate_gpa(self):
+      grade_points = {
+          "AA": 4.0,
+          "BA": 3.5,
+          "BB": 3.0,
+          "CB": 2.5,
+          "CC": 2.0,
+          "DC": 1.5,
+          "DD": 1.0,
+          "FD": 0.5,
+          "FF": 0.0
+      }
+
+      sql = f"""
+      SELECT C.Course_Credits, G.Grade_Letter
+      FROM COURSES C
+      JOIN SECTIONS S ON S.Course_Id = C.Course_Id
+      JOIN STUDENTS_REGISTRATIONS R ON R.Section_Id = S.Section_Id
+      LEFT JOIN GRADES G ON R.Reg_Id = G.Reg_Id
+      WHERE R.Student_Id = '{self.stuID}'
+      AND R.Status = 'Approved'
+      """
+
+      query = self.dp._exec(sql)
+
+      total_points = 0.0
+      total_credits = 0
+
+      while query.next():
+          credits = query.value(0)
+          latter =str( query.value(1))
+
+          if latter in grade_points:
+              total_points += grade_points[latter] * credits
+              total_credits += credits
+
+      if total_credits == 0:
+          return 0.00
+
+      return round(total_points / total_credits, 2)
+      

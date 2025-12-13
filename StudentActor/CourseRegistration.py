@@ -1,210 +1,196 @@
 import sys
-import os
 from pathlib import Path
 sys.path.append(str(Path(__file__).parent.parent))
-from PyQt5.QtWidgets import (QWidget, QApplication, QVBoxLayout, QLabel, QLineEdit, 
-                             QTableView, QPushButton, QFormLayout, QFrame, QMessageBox)
-from PyQt5.QtGui import QFont
+
+from PyQt5.QtWidgets import (
+    QWidget, QVBoxLayout, QLabel, QTableView, QPushButton,QMessageBox,QFormLayout
+)
+from PyQt5.QtGui import QFont,QIcon
 from PyQt5.QtCore import Qt
-from PyQt5.QtSql import QSqlDatabase, QSqlTableModel,QSqlQuery
+from PyQt5.QtSql import QSqlDatabase, QSqlTableModel,QSqlQueryModel
+from PyQt5.QtCore import QDate
 
-class Course(QWidget):
-    def __init__(self):
+
+
+class ManageCourse(QWidget):
+    def __init__(self, dp,id):
         super().__init__()
-        from deb_con import DatabaseConnect
+        self.dp = dp
+        self.stuID=id
 
-        dp = DatabaseConnect()
-        dp.initialize
+        self.model = QSqlQueryModel()
+
+        sql = """
+        SELECT 
+            C.Course_Code,
+            C.Course_Name,
+            C.Course_Type,
+            R.Room_Number,
+            S.Time
+        FROM SECTIONS S
+        JOIN COURSES C ON S.Course_Id = C.Course_Id
+        JOIN CLASSROOMS R ON R.Room_Id = S.Room_Id
+        JOIN INSTRUCTORS I ON I.Instructor_Id = S.Instructor_Id
+        WHERE S.Sem_Id = (SELECT TOP 1 Sem_Id FROM SEMESTERS ORDER BY Start_Date DESC)
         
-        
+                """
+      
+            
+        self.model.setQuery(sql, QSqlDatabase.database("main_connection"))
+        if not self.model.query().isActive():
+            error = self.model.lastError().text()
+            QMessageBox.critical(self, "Query Error", f"Failed to execute query:\n{error}")
 
-
-
-        self.model = QSqlTableModel()
-        self.model.setTable("Courses")  
-        self.model.setEditStrategy(QSqlTableModel.OnFieldChange)
-        self.model.select()
 
         self.view = QTableView()
         self.view.setModel(self.model)
-        self.view.setShowGrid(True)   # إظهار الخطوط بين الخلايا
-        self.view.setGridStyle(Qt.DashLine)  # خط متصل
-        self.view.clicked.connect(self.on_cell_clicked)
+        self.view.setShowGrid(True)
+        self.view.setGridStyle(Qt.DashLine)
         self.view.resizeColumnsToContents()
         self.view.setSortingEnabled(True)
         self.view.horizontalHeader().setStretchLastSection(True)
+        self.view.clicked.connect(self.regist)
 
-
-        self.model2 = QSqlTableModel()
-        self.model2.setTable("Selected_Course")  
+        self.model2 = QSqlTableModel(None, QSqlDatabase.database("main_connection"))
+        self.model2.setTable("STUDENTS_REGISTRATIONS")
         self.model2.setEditStrategy(QSqlTableModel.OnFieldChange)
         self.model2.select()
 
         self.view2 = QTableView()
         self.view2.setModel(self.model2)
-        self.view2.setShowGrid(True)   # إظهار الخطوط بين الخلايا
-        self.view2.setGridStyle(Qt.DashLine)  # خط متصل
-        self.view2.clicked.connect(self.on_cell_clicked)
-        self.view2.resizeColumnsToContents()
+        self.view2.setShowGrid(True)
+        self.view2.setGridStyle(Qt.DashLine)
         self.view2.setSortingEnabled(True)
         self.view2.horizontalHeader().setStretchLastSection(True)
-        self.setup_ui()
-    def on_cell_clicked(self, index):
-      row = self.model2.rowCount()
+        self.model2.setFilter(f"Student_Id = '{self.stuID}'")
+        self.view2.doubleClicked.connect(self.delete_row)
 
-      self.row = index.row()
-      self.model2.insertRow(row)
-      
-      for col in range(self.model.columnCount()):
-        data = self.model.data(self.model.index(self.row, col))
-        self.model2.setData(self.model2.index(self.row, col), data)
-      if self.model2.submitAll():
-                QMessageBox.information(self, "Success", "Course registered successfully!")
-                self.clear_form()
-                self.refresh_table()
-      else:
-                QMessageBox.critical(self, "Error", "Failed to register course: " + self.model.lastError().text())
+
+        self.setup_ui()
+
+    def on_cell_clicked(self, index):
+        pass
 
     def setup_ui(self):
-        self.setStyleSheet("background-color: #ffffff;")
-        
+
         self.main_layout = QVBoxLayout()
         self.main_layout.setContentsMargins(50, 50, 50, 50)
         self.main_layout.setSpacing(20)
         
+        self.form_layout = QFormLayout()
+        self.form_layout.setSpacing(15)
+
         self.lbl_title = QLabel("Course Registration")
         self.lbl_title.setStyleSheet("color: #0B3C5D; font-size: 30px; font-weight: bold;")
         self.lbl_title.setAlignment(Qt.AlignLeft)
         self.main_layout.addWidget(self.lbl_title)
-        
-        self.line = QFrame()
-        self.line.setFrameShape(QFrame.HLine)
-        self.line.setFrameShadow(QFrame.Sunken)
-        self.line.setStyleSheet("background-color: #dcdde1;")
-        self.main_layout.addWidget(self.line)
-
-        self.form_layout = QFormLayout()
-        self.form_layout.setSpacing(15)
 
         
-        self.lbl_name = QLabel("Course Name:")
-        self.lbl_name.setStyleSheet("font-size: 16px; color: #555;")
-        self.txt_name = QLineEdit()  # كان ناقصًا في الكود الأصلي
-        self.txt_name.setPlaceholderText("e.g. Mathematics")
-        self.txt_name.setStyleSheet(self.input_style())
-        self.form_layout.addRow(self.lbl_name, self.txt_name)
-
-        self.lbl_code = QLabel("Course Code:")
-        self.lbl_code.setStyleSheet("font-size: 16px; color: #555;")
-        self.txt_code = QLineEdit()
-        self.txt_code.setPlaceholderText("e.g. MATH101")
-        self.txt_code.setStyleSheet(self.input_style())
-        self.form_layout.addRow(self.lbl_code, self.txt_code)
-
-        self.lbl_credits = QLabel("Credit Hours:")
-        self.lbl_credits.setStyleSheet("font-size: 16px; color: #555;")
-        
-        self.form_layout.addRow(self.lbl_credits, self.view2)
-
+        self.help_icon = QLabel()
+        self.help_icon.setPixmap(QIcon("assets/note.png").pixmap(18, 18))
+        self.help_text = QLabel(
+            "Single-click a course to register • Double-click a registered course to remove"
+        )
+        self.help_text.setFont(QFont("Arial", 11))
+        self.help_text.setStyleSheet("color: #0B3C5D;")
+        self.form_layout.addRow(self.help_icon,self.help_text)
         self.main_layout.addLayout(self.form_layout)
 
-        self.main_layout.addWidget(QLabel("Existing Courses:"))
+
+
+        self.main_layout.addWidget(QLabel("Available Sections:"))
         self.main_layout.addWidget(self.view)
 
-        self.btn_submit = QPushButton("Register Course")
-        self.btn_submit.setCursor(Qt.PointingHandCursor)
-        self.btn_submit.setStyleSheet("""
-            QPushButton {
-                background-color: #0B3C5D;
-                color: white;
-                font-size: 18px;
-                font-weight: bold;
-                padding: 12px;
-                border-radius: 5px;
-                margin-top: 20px;
-            }
-            QPushButton:hover {
-                background-color: #1e5a85;
-            }
-        """)
-        self.btn_submit.clicked.connect(self.register_action)
-        self.main_layout.addWidget(self.btn_submit)
-
-        self.btn_refresh = QPushButton("Refresh Table")
-        self.btn_refresh.setCursor(Qt.PointingHandCursor)
-        self.btn_refresh.setStyleSheet("""
-            QPushButton {
-                background-color: #2E8B57;
-                color: white;
-                font-size: 16px;
-                font-weight: bold;
-                padding: 10px;
-                border-radius: 5px;
-                margin-top: 10px;
-            }
-            QPushButton:hover {
-                background-color: #3CB371;
-            }
-        """)
-        self.btn_refresh.clicked.connect(self.refresh_table)
-        self.main_layout.addWidget(self.btn_refresh)
-
+        self.main_layout.addWidget(QLabel("Student Registrations:"))
+        self.main_layout.addWidget(self.view2)
         self.setLayout(self.main_layout)
 
-    def input_style(self):
-        return """
-            QLineEdit {
-                border: 2px solid #dcdde1;
-                border-radius: 5px;
-                padding: 8px;
-                font-size: 16px;
-                background-color: #fcfcfc;
-            }
-            QLineEdit:focus {
-                border: 2px solid #0B3C5D;
-            }
-        """
 
-    def register_action(self):
-        # التحقق من الحقول المطلوبة
-        if not self.txt_name.text() or not self.txt_code.text() :
-            QMessageBox.warning(self, "Warning", "Please fill all fields")
-            return
+        
 
-        try:
-            # إضافة سجل جديد
-            row = self.model.rowCount()
-            self.model.insertRow(row)
-            self.model.setData(self.model.index(row, 1), self.txt_name.text())  # العمود 1 للاسم
-            self.model.setData(self.model.index(row, 0), self.txt_code.text())  # العمود 2 للكود
-            # self.model.setData(self.model.index(row, 3), self.txt_credits.text())  # العمود 3 للساعات
+    def regist(self,index):
+      row = index.row()
+      code = self.model.index(row, 0).data()
+      cname = self.model.index(row, 1).data()
+      
+      reply = QMessageBox.question(
+          self, 
+          "Register Course",
+        f"Are you sure you want to register for:\n\n"
+        f"Course: {cname}\n"
+        f"Code: {code}\n\n"
+        f"Status will be: Pending",
+        QMessageBox.Yes | QMessageBox.No,
+        QMessageBox.No  # Default to "No" for safety
+
+      )
+      
+      if reply == QMessageBox.No:
+          return
+      
+      try:
+          
+
+          query = self.dp._exec(f"""
+              SELECT TOP 1 S.Section_Id 
+              FROM SECTIONS S
+              JOIN COURSES C ON S.Course_Id = C.Course_Id
+              WHERE C.Course_Code = '{code}' AND S.Sem_Id = (SELECT TOP 1 Sem_Id FROM SEMESTERS ORDER BY Start_Date DESC)
+          """)
+          if not query.next():
+            QMessageBox.warning(self, "Error", "Section not found!")
+            return    
+          section_id = query.value(0)
+          cdate = QDate.currentDate().toString("yyyy-MM-dd")
+          
+          check = self.dp._exec(f"""
+              SELECT 1 FROM STUDENTS_REGISTRATIONS
+              WHERE Student_Id = '{self.stuID}'
+              AND Section_Id = '{section_id}'
+          """)
+
+          if check.next():
+              QMessageBox.warning(self, "Warning", "You already registered this course!")
+              return
             
-            # حفظ التغييرات
-            if self.model.submitAll():
-                QMessageBox.information(self, "Success", "Course registered successfully!")
-                self.clear_form()
-                self.refresh_table()
-            else:
-                QMessageBox.critical(self, "Error", "Failed to register course: " + self.model.lastError().text())
-                
-        except Exception as e:
-            QMessageBox.critical(self, "Error", f"An error occurred: {str(e)}")
+            
+          insert_result = self.dp._exec(f"""
+              INSERT INTO STUDENTS_REGISTRATIONS
+              (Student_Id, Section_Id, Status, Request_Date) 
+              VALUES ('{self.stuID}', '{section_id}', 'Pending', '{cdate}')
+          """)
+          
+          if insert_result:
+              QMessageBox.information(
+                  self, 
+                  "Success", 
+                  f"Registered successfully!\n{cname}"
+              )
+              self.model2.select()
+          else:
+              QMessageBox.critical(self, "Error", "Registration failed!")
+              
+      except Exception as e:
+          QMessageBox.critical(self, "Error", str(e))
+        
 
-    def clear_form(self):
-        self.txt_name.clear()
-        self.txt_code.clear()
 
-    def refresh_table(self):
-        self.model.select()
-        self.view.resizeColumnsToContents()
-        self.model2.select()
-        self.view2.resizeColumnsToContents()
+    def delete_row(self, index):
+        row = index.row()
 
-# اختبار الواجهة
-if __name__ == "__main__":
-    app = QApplication(sys.argv)
-    window = Course()
-    window.setWindowTitle("Course Management System")
-    window.resize(900, 700)
-    window.show()
-    sys.exit(app.exec_())
+        record_id = self.model2.index(row, 0).data()
+
+
+        confirm = QMessageBox.question(
+            self,
+            "Delete Row",
+            f"Are you sure you want to delete record ID: {record_id}?",
+            QMessageBox.Yes | QMessageBox.No
+        )
+
+        if confirm == QMessageBox.Yes:
+            
+            self.dp._exec(f"DELETE FROM STUDENTS_REGISTRATIONS WHERE Reg_Id = {record_id}")
+            
+
+            self.model2.select()  

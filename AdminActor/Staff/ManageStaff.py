@@ -88,7 +88,7 @@ class ManageStaff(QWidget):
         if SelectedRow == -1:
             QMessageBox.warning(self,"Error","No row selected!")
             return 
-        self.add_form = EditStaff(self.dp,self.model)   
+        self.add_form = EditStaff(self.dp,self.model,SelectedRow)   
         self.add_form.show()   
         
           

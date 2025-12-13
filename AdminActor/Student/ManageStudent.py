@@ -1,7 +1,7 @@
 from PyQt5.QtWidgets import QWidget, QLabel, QTableView,QVBoxLayout,QPushButton, QHBoxLayout,QTableWidget, QTableWidgetItem, QHeaderView , QMessageBox
 from PyQt5.QtGui import QFont
 from AdminActor.Student.AddStudent import AddStu
-from AdminActor.Major.EditMaj import EditMaj
+from AdminActor.Student.EditStudent import EditStudents
 from PyQt5.QtCore import Qt
 
 from PyQt5.QtSql import QSqlDatabase, QSqlTableModel,QSqlQuery
@@ -94,7 +94,7 @@ class ManageStu(QWidget):
         if SelectedRow == -1:
             QMessageBox.warning(self,"Error","No row selected!")
             return 
-        self.add_form = EditMaj(self.dp,self.model,SelectedRow)   
+        self.add_form = EditStudents(self.dp,self.model,SelectedRow)   
         self.add_form.exec_()
 
 

@@ -5,15 +5,15 @@ from PyQt5.QtSql import QSqlQuery, QSqlDatabase  # ADD THIS IMPORT
 import sys
 
 # IMPORT YOUR PAGES (Classes from the pages folder)
-from pages.home_page import HomePage
-from pages.approve_page import ApproveCoursesPage
-from pages.courses_page import MyCoursesPage
-from pages.marks_page import MarksPage
-from pages.profile_page import ProfilePage
+from ProfessorActor.pages.home_page import HomePage
+from ProfessorActor.pages.approve_page import ApproveCoursesPage
+from ProfessorActor.pages.courses_page import MyCoursesPage
+from ProfessorActor.pages.marks_page import MarksPage
+from ProfessorActor.pages.profile_page import ProfilePage
 
 # MAIN DASHBOARD
 class ProfessorDashboard(QMainWindow):
-    def __init__(self, prof_id):
+    def __init__(self, prof_id,dp):
         super().__init__()
 
         self.prof_id = prof_id
@@ -125,7 +125,7 @@ class ProfessorDashboard(QMainWindow):
 
     def sign_out(self):
         # Import inside the function to avoid circular import error with PLogin.py
-        from PLogin import MainWindow
+        from ProfessorActor.PLogin import MainWindow
         
         self.login_window = MainWindow()
         self.login_window.show()

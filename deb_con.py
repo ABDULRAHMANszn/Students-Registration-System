@@ -163,20 +163,21 @@ class DatabaseConnect:
         self._exec(
             """
             IF OBJECT_ID('dbo.STUDENTS', 'U') IS NULL
-            BEGIN
-                CREATE TABLE dbo.STUDENTS (
-                    Student_Id      INT IDENTITY(1,1) PRIMARY KEY,
-                    Student_Name    NVARCHAR(100) NOT NULL,
-                    Student_Email   NVARCHAR(100) NOT NULL UNIQUE,
-                    GPA             DECIMAL(3,2) NULL,
-                    User_Id         INT NOT NULL
-                        FOREIGN KEY REFERENCES dbo.USERS(User_Id),
-                    Major_Id        INT NOT NULL
-                        FOREIGN KEY REFERENCES dbo.MAJORS(Major_Id),
-                    Advisor_Id      INT NULL
-                        FOREIGN KEY REFERENCES dbo.INSTRUCTORS(Instructor_Id)
-                );
-            END
+              BEGIN
+                  CREATE TABLE dbo.STUDENTS (
+                      Student_Id      INT IDENTITY(1,1) PRIMARY KEY,
+                      Student_Number  NVARCHAR(255) NOT NULL UNIQUE,
+                      Student_Name    NVARCHAR(100) NOT NULL,
+                      Student_Email   NVARCHAR(100) NOT NULL UNIQUE,
+                      TC_Kimlik       CHAR(11) NOT NULL UNIQUE,
+                      User_Id         INT NOT NULL
+                          FOREIGN KEY REFERENCES dbo.USERS(User_Id),
+                      Major_Id        INT NOT NULL
+                          FOREIGN KEY REFERENCES dbo.MAJORS(Major_Id),
+                      Advisor_Id      INT NULL
+                          FOREIGN KEY REFERENCES dbo.INSTRUCTORS(Instructor_Id)
+                  );
+              END
             """
         )
 
@@ -189,7 +190,9 @@ class DatabaseConnect:
                     Course_Id       INT IDENTITY(1,1) PRIMARY KEY,
                     Course_Code     NVARCHAR(20) NOT NULL UNIQUE,
                     Course_Name     NVARCHAR(100) NOT NULL,
-                    Course_Credits  INT NOT NULL
+                    Course_Credits  INT NOT NULL,
+                    Course_Type     NVARCHAR(20) NULL,
+                        CHECK (Course_Type IN ('Mandatory', 'Elective', 'Lab'))
                 );
             END
             """

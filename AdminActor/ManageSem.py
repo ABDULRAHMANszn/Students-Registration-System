@@ -7,9 +7,8 @@ from PyQt5.QtWidgets import (
 from PyQt5.QtGui import QFont, QPixmap, QIcon
 from PyQt5.QtCore import Qt, QSize
 from PyQt5.QtSql import QSqlDatabase
-from pathlib import Path
-sys.path.append(str(Path(__file__).parent.parent))
-from Semester.Classrooms import ManageClass
+
+from AdminActor.Semester.Classrooms import ManageClass
 from Semester.Semesters import ManageSem as ManageSemesters 
 from Semester.Payments import ManagePay
 from Semester.sections import  ManageSection

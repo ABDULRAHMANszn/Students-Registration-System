@@ -220,41 +220,60 @@ class MarksPage(QWidget):
             self.table.setSpan(0, 0, 1, 8)
 
     def calculate_total_and_grade(self, quiz, midterm, final, project):
-        """Calculate total score and letter grade."""
-        try:
-            quiz_val = float(quiz) if quiz else 0
-            midterm_val = float(midterm) if midterm else 0
-            final_val = float(final) if final else 0
-            project_val = float(project) if project else 0
-            
-            # Weighted total
-            total = (quiz_val * 0.10) + (midterm_val * 0.30) + (final_val * 0.40) + (project_val * 0.20)
-            
-            # Letter grade
-            if total >= 93: grade = 'A'
-            elif total >= 90: grade = 'A-'
-            elif total >= 87: grade = 'B+'
-            elif total >= 83: grade = 'B'
-            elif total >= 80: grade = 'B-'
-            elif total >= 77: grade = 'C+'
-            elif total >= 73: grade = 'C'
-            elif total >= 70: grade = 'C-'
-            elif total >= 67: grade = 'D+'
-            elif total >= 63: grade = 'D'
-            elif total >= 60: grade = 'D-'
-            else: grade = 'F'
-            
-            # Grade points
-            grade_points_map = {
-                'A': 4.00, 'A-': 3.70, 'B+': 3.30, 'B': 3.00, 'B-': 2.70,
-                'C+': 2.30, 'C': 2.00, 'C-': 1.70, 'D+': 1.30, 'D': 1.00,
-                'D-': 0.70, 'F': 0.00
-            }
-            grade_points = grade_points_map.get(grade, 0.00)
-            
-            return round(total, 2), grade, grade_points
-        except:
-            return None, None, None
+      try:
+          quiz_val = float(quiz) if quiz else 0.0
+          midterm_val = float(midterm) if midterm else 0.0
+          final_val = float(final) if final else 0.0
+          project_val = float(project) if project else 0.0
+
+          # Weighted total (FSMVU)
+          total = (
+              quiz_val * 0.10 +
+              midterm_val * 0.30 +
+              final_val * 0.40 +
+              project_val * 0.20
+          )
+
+          # Letter grade (FSMVU)
+          if total >= 90:
+              grade = 'AA'
+          elif total >= 85:
+              grade = 'BA'
+          elif total >= 80:
+              grade = 'BB'
+          elif total >= 70:
+              grade = 'CB'
+          elif total >= 60:
+              grade = 'CC'
+          elif total >= 55:
+              grade = 'DC'
+          elif total >= 50:
+              grade = 'DD'
+          elif total >= 40:
+              grade = 'FD'
+          else:
+              grade = 'FF'
+
+          grade_points_map = {
+              'AA': 4.00,
+              'BA': 3.50,
+              'BB': 3.00,
+              'CB': 2.50,
+              'CC': 2.00,
+              'DC': 1.50,
+              'DD': 1.00,
+              'FD': 0.50,
+              'FF': 0.00
+          }
+
+          grade_points = grade_points_map[grade]
+
+          return round(total, 2), grade, grade_points
+
+      except Exception as e:
+          print("Grade calculation error:", e)
+          return None, None, None
+
 
     def save_grades(self):
         """Save all grades to database."""

@@ -4,7 +4,7 @@ from AdminActor.Department.AddDep import AddDep
 from PyQt5.QtCore import Qt
 
 from PyQt5.QtSql import QSqlDatabase, QSqlTableModel,QSqlQuery
-
+from AdminActor.Department.EditDep import EditDep
 
 class ManageDep(QWidget):
     def __init__(self,dp):
@@ -89,14 +89,13 @@ class ManageDep(QWidget):
 
         
     def OpenEdit(self,index):
-      pass
-        # SelectedRow = index.row()
-        # if SelectedRow == -1:
-        #     QMessageBox.warning(self,"Error","No row selected!")
-        #     return 
-        # self.add_form = EditCourses(self.dp,self.model,SelectedRow)   
-        # self.add_form.exec_()
+      SelectedRow = index.row()
 
+      if SelectedRow == -1:
+            QMessageBox.warning(self,"Error","No row selected!")
+            return 
+      self.add_form = EditDep(self.dp,self.model,SelectedRow)   
+      self.add_form.show() 
 
     def delete_row(self, index):
         row = index.row()
@@ -115,7 +114,7 @@ class ManageDep(QWidget):
 
         if confirm == QMessageBox.Yes:
             
-            self.dp._exec(f"DELETE FROM COURSES WHERE Course_Id = {record_id}")
+            self.dp._exec(f"DELETE FROM DEPARTMENTS WHERE Department_Id = {record_id}")
             print(record_id)
             
 

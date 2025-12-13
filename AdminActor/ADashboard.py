@@ -10,8 +10,8 @@ from AdminActor.Student.ManageStudent import ManageStu
 from AdminActor.Staff.ManageStaff import ManageStaff
 from AdminActor.Course.ManageCourse import ManageCourses
 from AdminActor.Department.ManageDep import ManageDep
-from Users import ManageUsers
-from ManageSem import ManageSem
+from .Users import ManageUsers
+from .ManageSem import ManageSem
 from AdminActor.Major.ManageMaj import ManageMaj
 from PyQt5.QtSql import QSqlDatabase
 
@@ -166,7 +166,10 @@ class Dashboard(QMainWindow):
             self.loadPage(ManageMaj(self.dp))
 
     def handle_signout(self):
+        from AdminActor.ALogin import MainWindow
         
+        self.login_window = MainWindow()
+        self.login_window.show()
         self.close()
 
     def loadPage(self, widget):
