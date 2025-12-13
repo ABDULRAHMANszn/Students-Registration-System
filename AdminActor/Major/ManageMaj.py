@@ -21,8 +21,8 @@ class ManageMaj(QWidget):
 
         self.view = QTableView()
         self.view.setModel(self.model) 
-        self.view.setShowGrid(True)   # إظهار الخطوط بين الخلايا
-        self.view.setGridStyle(Qt.DashLine)  # خط متصل
+        self.view.setShowGrid(True)  
+        self.view.setGridStyle(Qt.DashLine)  
         self.view.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
         self.view.setSortingEnabled(True)
         self.view.horizontalHeader().setStretchLastSection(True)
@@ -103,8 +103,7 @@ class ManageMaj(QWidget):
 
         record_id = self.model.index(row, 0).data()
 
-        # if record_id is None:
-        #     return
+    
 
         confirm = QMessageBox.question(
             self,

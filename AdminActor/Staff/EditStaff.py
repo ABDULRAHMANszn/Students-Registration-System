@@ -45,10 +45,8 @@ class EditStaff(QDialog):
         self.Savebtn.setGeometry(120, 500, 150, 40)
         self.Savebtn.setStyleSheet("background-color:#0B3C5D; color:white; font-size:18px;")
         self.Savebtn.clicked.connect(self.register_action)
-        print(222222222222222222222222222)
 
         self.load_instructor_data()
-        print(222222222222222222222222222)
         
 
     def load_instructor_data(self):

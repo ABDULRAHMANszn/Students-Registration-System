@@ -18,7 +18,7 @@ class ManagePay(QWidget):
     def __init__(self, dp):
         super().__init__()
         self.dp = dp
-        self.SelectedRow = -1  # Initialize SelectedRow
+        self.SelectedRow = -1 
         
         self.model = QSqlTableModel(None, QSqlDatabase.database("main_connection"))
         self.model.setTable("PAYMENTS")  
@@ -28,8 +28,8 @@ class ManagePay(QWidget):
 
         self.view = QTableView()
         self.view.setModel(self.model) 
-        self.view.setShowGrid(True)   # إظهار الخطوط بين الخلايا
-        self.view.setGridStyle(Qt.DashLine)  # خط متصل
+        self.view.setShowGrid(True)  
+        self.view.setGridStyle(Qt.DashLine) 
         self.view.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
         self.view.setSortingEnabled(True)
         self.view.horizontalHeader().setStretchLastSection(True)
@@ -104,7 +104,6 @@ class ManagePay(QWidget):
             name = query.value(1)
             self.combo_stu.addItem(name, id)
 
-        # Type combobox
         self.lbl_date = QLabel("Date:")
         self.lbl_date.setStyleSheet("font-size: 16px; color: #555;")
         self.txt_date = QDateEdit()
@@ -130,13 +129,10 @@ class ManagePay(QWidget):
 
         self.main_layout.addLayout(self.cards_layout)
         
-        # Table view
-        # self.main_layout.add(QLabel("Current CLASSROOMS:"))
+       
         self.main_layout.addWidget(self.view)
-        # self.main_layout.addWidget(self.lbl_info)
 
-        # Add button
-        self.btn_submit = QPushButton("Add pyyment")
+        self.btn_submit = QPushButton("Add Payment")
         self.btn_submit.setCursor(Qt.PointingHandCursor)
         self.btn_submit.setStyleSheet("""
             QPushButton {
@@ -194,7 +190,7 @@ class ManagePay(QWidget):
 
             self.dp._exec(sql)
             self.model.select()  # Refresh table
-            QMessageBox.information(self, "Success", " registered successfully!")
+            QMessageBox.information(self, "Success", " Payment registered successfully!")
             self.clear_form()
 
         except Exception as e:
@@ -213,9 +209,9 @@ class ManagePay(QWidget):
 
         if confirm == QMessageBox.Yes:
             self.dp._exec(f"DELETE FROM PAYMENTS WHERE Payment_Id = {record_id}")
-            self.model.select()  # Refresh table after deletion
+            self.model.select()  
             self.clear_form()
-            self.SelectedRow = -1  # Reset selected row
+            self.SelectedRow = -1  
 
     def clear_form(self):
         

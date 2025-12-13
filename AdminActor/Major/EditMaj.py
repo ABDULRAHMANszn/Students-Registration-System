@@ -71,7 +71,7 @@ class EditMaj(QDialog):
 
               self.model.select() 
 
-              QMessageBox.information(self, "Success", "Major editde successfully!")
+              QMessageBox.information(self, "Success", "Major edited successfully!")
               self.close()
 
 

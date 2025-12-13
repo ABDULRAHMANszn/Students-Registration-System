@@ -116,7 +116,6 @@ class ManageStu(QWidget):
         if confirm == QMessageBox.Yes:
             
             self.dp._exec(f"DELETE FROM STUDENTS WHERE Student_Id = {record_id}")
-            print(record_id)
             
 
             self.model.select()

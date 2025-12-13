@@ -361,3 +361,18 @@ class DatabaseConnect:
             END
             """
         )
+
+        self._exec(
+        """
+        CREATE TABLE dbo.PROFILE (
+            Student_Id INT PRIMARY KEY,
+            Phone VARCHAR(20),
+            Address VARCHAR(255),
+            Birth_Date DATE,
+            Gender VARCHAR(10),
+            Nationality VARCHAR(50),
+            Photo_Path VARCHAR(255),
+            FOREIGN KEY (Student_Id) REFERENCES dbo.STUDENTS(Student_Id)
+        );
+        """
+        )

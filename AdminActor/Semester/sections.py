@@ -140,7 +140,7 @@ class ManageSection(QWidget):
         self.form_layout2.addRow(self.lbl_stu, self.combo_stu)
         self.form_layout2.addRow(self.lbl_time, self.txt_time)
 
-        self.form_layout.addRow(QLabel("Current Payments:"),self.lbl_info)
+        self.form_layout.addRow(QLabel("Current Sections:"),self.lbl_info)
         
 
         self.cards_layout.addLayout(self.form_layout)
@@ -152,7 +152,7 @@ class ManageSection(QWidget):
         self.main_layout.addWidget(self.view)
 
         # Add button
-        self.btn_submit = QPushButton("Add pyyment")
+        self.btn_submit = QPushButton("Add Section")
         self.btn_submit.setCursor(Qt.PointingHandCursor)
         self.btn_submit.setStyleSheet("""
             QPushButton {
@@ -211,7 +211,7 @@ class ManageSection(QWidget):
 
             self.dp._exec(sql)
             self.model.select()  # Refresh table
-            QMessageBox.information(self, "Success", " registered successfully!")
+            QMessageBox.information(self, "Success", " Section registered successfully!")
             self.clear_form()
 
         except Exception as e:

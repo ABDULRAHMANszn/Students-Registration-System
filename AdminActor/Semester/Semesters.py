@@ -18,7 +18,6 @@ class ManageSem(QWidget):
         super().__init__()
         self.dp = dp
         self.SelectedRow = -1  
-        print("ssssssssssssssssssssssss")
         
         
 
@@ -29,8 +28,8 @@ class ManageSem(QWidget):
 
         self.view = QTableView()
         self.view.setModel(self.model) 
-        self.view.setShowGrid(True)   # إظهار الخطوط بين الخلايا
-        self.view.setGridStyle(Qt.DashLine)  # خط متصل
+        self.view.setShowGrid(True)  
+        self.view.setGridStyle(Qt.DashLine)
         self.view.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
         self.view.setSortingEnabled(True)
         self.view.horizontalHeader().setStretchLastSection(True)
@@ -93,7 +92,6 @@ class ManageSem(QWidget):
         self.txt_str.setDate(QDate.currentDate())
 
 
-        # Type combobox
         self.lbl_end = QLabel("End Date:")
         self.lbl_end.setStyleSheet("font-size: 16px; color: #555;")
         self.txt_end = QDateEdit()
@@ -115,7 +113,6 @@ class ManageSem(QWidget):
     
         self.main_layout.addWidget(self.view)
 
-        # Add button
         self.btn_submit = QPushButton("Add SEMESTER")
         self.btn_submit.setCursor(Qt.PointingHandCursor)
         self.btn_submit.setStyleSheet("""
@@ -135,7 +132,6 @@ class ManageSem(QWidget):
         self.btn_submit.clicked.connect(self.register_action)
         self.main_layout.addWidget(self.btn_submit)
 
-        # Edit button
         self.btn_edit = QPushButton("Edit SEMESTER")
         self.btn_edit.setCursor(Qt.PointingHandCursor)
         self.btn_edit.setStyleSheet("""
@@ -184,7 +180,6 @@ class ManageSem(QWidget):
 
 
           
-            # Insert new classroom
             sql = f"""
             INSERT INTO SEMESTERS (Year, Term, Start_Date, End_Date)
             VALUES ('{year}', '{term}', '{start}', '{end}')
@@ -211,9 +206,9 @@ class ManageSem(QWidget):
 
         if confirm == QMessageBox.Yes:
             self.dp._exec(f"DELETE FROM SEMESTERS WHERE Sem_Id = {record_id}")
-            self.model.select()  # Refresh table after deletion
+            self.model.select()  
             self.clear_form()
-            self.SelectedRow = -1  # Reset selected row
+            self.SelectedRow = -1  
 
     def clear_form(self):
         self.txt_y.clear()
@@ -223,12 +218,10 @@ class ManageSem(QWidget):
 
     def select_row(self, index):
         self.SelectedRow = index.row()
-        print(3333333333333333333333333)
         if self.SelectedRow == -1:
             return 
         
         self.id = self.model.index(self.SelectedRow, 0).data()
-        print(444444444444444444444444444444444)
         sql = f"SELECT Year, Term, Start_Date, End_Date FROM SEMESTERS WHERE Sem_Id = {self.id}"
         query = self.dp._exec(sql)
         
@@ -243,12 +236,10 @@ class ManageSem(QWidget):
 
 
     def update(self):
-        # Check if a row has been selected
         if self.SelectedRow == -1:
             QMessageBox.warning(self, "Error", "No row selected! Please select a row from the table first.")
             return
         
-        # Get values from form
         year = self.txt_y.text()
         term = self.txt_t.currentText()
         start = self.txt_str.date().toString("yyyy-MM-dd")
