@@ -196,28 +196,33 @@ class ManageUsers(QWidget):
 
     def delete_row(self, index):
         row = index.row()
-
         record_id = self.model.index(row, 0).data()
-
-        # if record_id is None:
-        #     return
 
         confirm = QMessageBox.question(
             self,
-            "Delete Row",
-            f"Are you sure you want to delete record ID: {record_id}?",
+            "Delete User",
+            f"Are you sure you want to delete User ID: {record_id}?",
             QMessageBox.Yes | QMessageBox.No
         )
 
         if confirm == QMessageBox.Yes:
-            
-            self.dp._exec(f"DELETE FROM USERS WHERE {self.model.headerData(0, Qt.Horizontal)} = {record_id}")
+            query = QSqlQuery()
+            ok = query.exec_(f"DELETE FROM USERS WHERE User_Id = {record_id}")
 
-            if self.dp.lastError().isValid():
-                QMessageBox.warning(self, "Delete Error", "Cannot delete this record.")
+            if not ok:
+                QMessageBox.warning(
+                    self,
+                    "Delete Error",
+                    "Cannot delete this user.\nHe is linked to a student or instructor account."
+                )
             else:
-                QMessageBox.information(self, "Success", "Semester deleted successfully.")
-                self.model.select() 
+                QMessageBox.information(
+                    self,
+                    "Success",
+                    "User deleted successfully."
+                )
+
+            self.model.select()
 
     def clear_form(self):
         self.txt_name.clear()

@@ -223,20 +223,31 @@ class ManageSection(QWidget):
 
         confirm = QMessageBox.question(
             self,
-            "Delete Row",
-            f"Are you sure you want to delete record ID: {record_id}?",
+            "Delete Section",
+            f"Are you sure you want to delete Section ID: {record_id}?",
             QMessageBox.Yes | QMessageBox.No
         )
 
         if confirm == QMessageBox.Yes:
-            self.dp._exec(f"DELETE FROM SECTIONS WHERE Section_Id = {record_id}")
-            if self.dp.lastError().isValid():
-                QMessageBox.warning(self, "Delete Error", "Cannot delete this record.")
+            query = QSqlQuery()
+            ok = query.exec_(f"DELETE FROM SECTIONS WHERE Section_Id = {record_id}")
+
+            if not ok:
+                QMessageBox.warning(
+                    self,
+                    "Delete Error",
+                    "Cannot delete this section.\nIt is linked to registrations or grades."
+                )
             else:
-                QMessageBox.information(self, "Success", "Semester deleted successfully.")
+                QMessageBox.information(
+                    self,
+                    "Success",
+                    "Section deleted successfully."
+                )
                 self.model.select()
                 self.clear_form()
                 self.SelectedRow = -1
+
 
 
 

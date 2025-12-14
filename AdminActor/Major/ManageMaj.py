@@ -100,26 +100,34 @@ class ManageMaj(QWidget):
 
     def delete_row(self, index):
         row = index.row()
-
         record_id = self.model.index(row, 0).data()
-
-    
 
         confirm = QMessageBox.question(
             self,
-            "Delete Row",
-            f"Are you sure you want to delete record ID: {record_id}?",
+            "Delete Major",
+            f"Are you sure you want to delete Major ID: {record_id}?",
             QMessageBox.Yes | QMessageBox.No
         )
 
         if confirm == QMessageBox.Yes:
-            
-            self.dp._exec(f"DELETE FROM MAJORS WHERE Major_Id = {record_id}")
-            if self.dp.lastError().isValid():
-                 QMessageBox.warning(self, "Delete Error", "Cannot delete this record.")
-            
+            query = QSqlQuery()
+            ok = query.exec_(f"DELETE FROM MAJORS WHERE Major_Id = {record_id}")
+
+            if not ok:
+                QMessageBox.warning(
+                    self,
+                    "Delete Error",
+                    "Cannot delete this major.\nIt is linked to students or departments."
+                )
+            else:
+                QMessageBox.information(
+                    self,
+                    "Success",
+                    "Major deleted successfully."
+                )
 
             self.model.select()
+
         
 
 

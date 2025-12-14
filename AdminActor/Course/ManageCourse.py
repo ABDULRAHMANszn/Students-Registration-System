@@ -100,27 +100,33 @@ class ManageCourses(QWidget):
 
     def delete_row(self, index):
         row = index.row()
-
         record_id = self.model.index(row, 0).data()
-
-        # if record_id is None:
-        #     return
 
         confirm = QMessageBox.question(
             self,
-            "Delete Row",
-            f"Are you sure you want to delete record ID: {record_id}?",
+            "Delete Course",
+            f"Are you sure you want to delete Course ID: {record_id}?",
             QMessageBox.Yes | QMessageBox.No
         )
 
         if confirm == QMessageBox.Yes:
-            
-            self.dp._exec(f"DELETE FROM COURSES WHERE Course_Id = {record_id}")
-            if self.dp.lastError().isValid():
-                 QMessageBox.warning(self, "Delete Error", "Cannot delete this record.")
-            
+            query = QSqlQuery()
+            ok = query.exec_(f"DELETE FROM COURSES WHERE Course_Id = {record_id}")
+
+            if not ok:
+                QMessageBox.warning(
+                    self,
+                    "Delete Error",
+                    "Cannot delete this course.\nIt is linked to sections or registrations."
+                )
+            else:
+                QMessageBox.information(
+                    self,
+                    "Success",
+                    "Course deleted successfully."
+                )
 
             self.model.select()
-        
+
 
 

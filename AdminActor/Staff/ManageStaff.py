@@ -94,24 +94,30 @@ class ManageStaff(QWidget):
           
     def delete_row(self, index):
         row = index.row()
-
         record_id = self.model.index(row, 0).data()
-
-        # if record_id is None:
-        #     return
 
         confirm = QMessageBox.question(
             self,
-            "Delete Row",
-            f"Are you sure you want to delete record ID: {record_id}?",
+            "Delete Instructor",
+            f"Are you sure you want to delete Instructor ID: {record_id}?",
             QMessageBox.Yes | QMessageBox.No
         )
 
         if confirm == QMessageBox.Yes:
-            
-            self.dp._exec(f"DELETE FROM INSTRUCTORS WHERE  Instructor_Id = {record_id}")
-            if self.dp.lastError().isValid():
-                QMessageBox.warning(self, "Delete Error", "Cannot delete this record.")
-            
+            query = QSqlQuery()
+            ok = query.exec_(f"DELETE FROM INSTRUCTORS WHERE Instructor_Id = {record_id}")
+
+            if not ok:
+                QMessageBox.warning(
+                    self,
+                    "Delete Error",
+                    "Cannot delete this instructor.\nHe is linked to courses, sections, or departments."
+                )
+            else:
+                QMessageBox.information(
+                    self,
+                    "Success",
+                    "Instructor deleted successfully."
+                )
 
             self.model.select()

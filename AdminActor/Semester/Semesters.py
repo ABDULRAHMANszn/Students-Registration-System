@@ -199,20 +199,33 @@ class ManageSem(QWidget):
 
         confirm = QMessageBox.question(
             self,
-            "Delete Row",
-            f"Are you sure you want to delete record ID: {record_id}?",
+            "Delete Semester",
+            f"Are you sure you want to delete Semester ID: {record_id}?",
             QMessageBox.Yes | QMessageBox.No
         )
 
         if confirm == QMessageBox.Yes:
-            self.dp._exec(f"DELETE FROM SEMESTERS WHERE Sem_Id = {record_id}")
-            if self.dp.lastError().isValid():
-                QMessageBox.warning(self, "Delete Error", "Cannot delete this record.")
+            query = QSqlQuery()
+            ok = query.exec_(f"DELETE FROM SEMESTERS WHERE Sem_Id = {record_id}")
+
+            if not ok:
+                QMessageBox.warning(
+                    self,
+                    "Delete Error",
+                    "Cannot delete this semester.\nIt is linked to sections, registrations, or payments."
+                )
             else:
-                QMessageBox.information(self, "Success", "Semester deleted successfully.")
+                QMessageBox.information(
+                    self,
+                    "Success",
+                    "Semester deleted successfully."
+                )
                 self.model.select()
                 self.clear_form()
                 self.SelectedRow = -1
+
+
+
 
     def clear_form(self):
         self.txt_y.clear()
