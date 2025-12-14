@@ -100,11 +100,7 @@ class ManageStu(QWidget):
 
     def delete_row(self, index):
         row = index.row()
-
         record_id = self.model.index(row, 0).data()
-
-        # if record_id is None:
-        #     return
 
         confirm = QMessageBox.question(
             self,
@@ -113,14 +109,25 @@ class ManageStu(QWidget):
             QMessageBox.Yes | QMessageBox.No
         )
 
-        if confirm == QMessageBox.Yes:
-            
-            self.dp._exec(f"DELETE FROM STUDENTS WHERE Student_Id = {record_id}")
-            if self.dp.lastError().isValid():
-                QMessageBox.warning(self, "Delete Error", "Cannot delete this record.")
-            
+        if confirm != QMessageBox.Yes:
+            return
 
+        self.dp._exec(f"DELETE FROM STUDENTS WHERE Student_Id = {record_id}")
+
+        if self.dp.lastError().isValid():
+            QMessageBox.warning(
+                self,
+                "Delete Error",
+                "Cannot delete this student.\nHe may be linked to other tables (Profile, Registrations, etc)."
+            )
+        else:
+            QMessageBox.information(
+                self,
+                "Success",
+                "Student deleted successfully."
+            )
             self.model.select()
-        
+
+            
 
 
