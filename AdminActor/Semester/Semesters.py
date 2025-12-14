@@ -213,7 +213,7 @@ class ManageSem(QWidget):
 
     def clear_form(self):
         self.txt_y.clear()
-        
+        self.txt_t.setCurrentIndex(0)
         self.txt_str.setDate(QDate.currentDate())
         self.txt_end.setDate(QDate.currentDate().addMonths(4))
 
