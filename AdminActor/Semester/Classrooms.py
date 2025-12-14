@@ -202,6 +202,7 @@ class ManageClass(QWidget):
 
         if confirm == QMessageBox.Yes:
             self.dp._exec(f"DELETE FROM CLASSROOMS WHERE Room_Id = {record_id}")
+            QMessageBox.warning(self, "Delete Error", "Cannot delete this record.")
             self.model.select()  # Refresh table after deletion
             self.clear_form()
             self.SelectedRow = -1  # Reset selected row

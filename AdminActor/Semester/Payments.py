@@ -209,6 +209,7 @@ class ManagePay(QWidget):
 
         if confirm == QMessageBox.Yes:
             self.dp._exec(f"DELETE FROM PAYMENTS WHERE Payment_Id = {record_id}")
+            QMessageBox.warning(self, "Delete Error", "Cannot delete this record.")
             self.model.select()  
             self.clear_form()
             self.SelectedRow = -1  

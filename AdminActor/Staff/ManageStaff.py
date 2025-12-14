@@ -110,6 +110,7 @@ class ManageStaff(QWidget):
         if confirm == QMessageBox.Yes:
             
             self.dp._exec(f"DELETE FROM INSTRUCTORS WHERE  Instructor_Id = {record_id}")
+            QMessageBox.warning(self, "Delete Error", "Cannot delete this record.")
             
 
             self.model.select()

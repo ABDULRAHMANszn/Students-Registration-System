@@ -115,7 +115,7 @@ class ManageMaj(QWidget):
         if confirm == QMessageBox.Yes:
             
             self.dp._exec(f"DELETE FROM MAJORS WHERE Major_Id = {record_id}")
-            print(record_id)
+            QMessageBox.warning(self, "Delete Error", "Cannot delete this record.")
             
 
             self.model.select()
