@@ -233,8 +233,9 @@ class ManageSem(QWidget):
             start = query.value(2)
             end = query.value(3)
             
-            self.txt_str.setDate(QDate.fromString(start, "yyyy-MM-dd"))
-            self.txt_end.setDate(QDate.fromString(end, "yyyy-MM-dd"))
+            self.txt_str.setDate(start)
+            self.txt_end.setDate(end)
+
 
 
     def update(self):
