@@ -214,8 +214,9 @@ class ManageSem(QWidget):
     def clear_form(self):
         self.txt_y.clear()
         
-        self.txt_str.clear()
-        self.txt_end.clear()
+        self.txt_str.setDate(QDate.currentDate())
+        self.txt_end.setDate(QDate.currentDate().addMonths(4))
+
 
     def select_row(self, index):
         self.SelectedRow = index.row()
