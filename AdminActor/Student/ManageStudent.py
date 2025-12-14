@@ -104,30 +104,22 @@ class ManageStu(QWidget):
 
         confirm = QMessageBox.question(
             self,
-            "Delete Row",
-            f"Are you sure you want to delete record ID: {record_id}?",
+            "Delete Student",
+            f"Are you sure you want to delete student ID: {record_id}?",
             QMessageBox.Yes | QMessageBox.No
         )
 
         if confirm != QMessageBox.Yes:
             return
 
-        self.dp._exec(f"DELETE FROM STUDENTS WHERE Student_Id = {record_id}")
+        try:
+            self.dp._exec(f"DELETE FROM STUDENTS WHERE Student_Id = {record_id}")
+            QMessageBox.information(self, "Success", "Student deleted successfully.")
+            self.model.select()
 
-        if self.dp.lastError().isValid():
+        except Exception:
             QMessageBox.warning(
                 self,
                 "Delete Error",
-                "Cannot delete this student.\nHe may be linked to other tables (Profile, Registrations, etc)."
+                "Cannot delete this student.\nHe is linked to other records (registrations, payments, transcript, etc)."
             )
-        else:
-            QMessageBox.information(
-                self,
-                "Success",
-                "Student deleted successfully."
-            )
-            self.model.select()
-
-            
-
-
