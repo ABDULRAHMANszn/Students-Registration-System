@@ -91,7 +91,7 @@ class StudentMain(QWidget):
         left = QVBoxLayout()
 
         img = QLabel()
-        pix = QPixmap("assets/working.jpg").scaled(120, 120, Qt.KeepAspectRatio)
+        pix = QPixmap("assets/working.png").scaled(120, 120, Qt.KeepAspectRatio)
         img.setPixmap(pix)
         img.setAlignment(Qt.AlignCenter)
         left.addWidget(img)

@@ -120,7 +120,7 @@ class ManageTranscript(QWidget):
         right_info.addLayout(self.make_info_row("Preparatory Success Status:", "Sucess"))
 
         photo = QLabel()
-        pp = QPixmap("assets/working.jpg").scaled(
+        pp = QPixmap("assets/working.png").scaled(
             70, 90, Qt.KeepAspectRatio, Qt.SmoothTransformation
         )
         photo.setPixmap(pp)
