@@ -6,6 +6,7 @@ from PyQt5.QtGui import QPixmap, QFont,QIcon
 from PyQt5.QtCore import Qt
 from PyQt5.QtSql import QSqlDatabase, QSqlTableModel,QSqlQueryModel
 
+
 import sys
 
 
@@ -27,6 +28,9 @@ class ManageTranscript(QWidget):
         self.adv_name = ""
         self.adv_email = ""
         self.cridets = 0
+        self.path = self.getimage()
+        
+        
 
 
         self.setWindowTitle("Transcript")
@@ -44,7 +48,8 @@ class ManageTranscript(QWidget):
         self.database()
         self.gpa=self.calculate_gpa()
         self.stu_class=self.get_student_class(self.cridets)
-
+        
+  
 
 
 
@@ -120,7 +125,7 @@ class ManageTranscript(QWidget):
         right_info.addLayout(self.make_info_row("Preparatory Success Status:", "Sucess"))
 
         photo = QLabel()
-        pp = QPixmap("assets/working.png").scaled(
+        pp = QPixmap(f"{self.path}").scaled(
             70, 90, Qt.KeepAspectRatio, Qt.SmoothTransformation
         )
         photo.setPixmap(pp)
@@ -309,4 +314,12 @@ class ManageTranscript(QWidget):
           return 0.00
 
       return round(total_points / total_credits, 2)
+    def getimage (self):
+      sql =f"""SELECT Photo_Path from Profile WHERE Student_Id = {self.stuID}""" 
+      query = self.dp._exec(sql)
+      if query.next() :
+        return str(query.value(0))
+      
+      return "assets/working.png"  
+
       

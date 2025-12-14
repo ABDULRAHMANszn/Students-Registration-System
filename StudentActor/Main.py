@@ -32,6 +32,7 @@ class StudentMain(QWidget):
         self.gpa = self.transcript.gpa
         self.credits = self.transcript.cridets
         self.stu_class = self.transcript.stu_class
+        self.path=self.getimage()
         
 
         
@@ -91,7 +92,7 @@ class StudentMain(QWidget):
         left = QVBoxLayout()
 
         img = QLabel()
-        pix = QPixmap("assets/working.png").scaled(120, 120, Qt.KeepAspectRatio)
+        pix = QPixmap(f"{self.path}").scaled(120, 120, Qt.KeepAspectRatio)
         img.setPixmap(pix)
         img.setAlignment(Qt.AlignCenter)
         left.addWidget(img)
@@ -245,5 +246,12 @@ class StudentMain(QWidget):
         else:
             self.adv_name = "Unknown"
             self.adv_email = "Unknown"
+            
 
-
+    def getimage (self):
+      sql =f"""SELECT Photo_Path from Profile WHERE Student_Id = {self.stuID}""" 
+      query = self.dp._exec(sql)
+      if query.next() :
+        return str(query.value(0))
+      
+      return "assets/working.png"  

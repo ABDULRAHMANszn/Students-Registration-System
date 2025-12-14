@@ -31,7 +31,7 @@ class MainWindow(QMainWindow) :
     self.lblimage.setScaledContents(True)
 
     self.createDivider("Admin", 100, 200, 1000)
-    self.lblsn = QLabel("Admin Number",self)
+    self.lblsn = QLabel("Admin Username",self)
     self.lesn = QLineEdit(self)
     self.lblp = QLabel("Password",self)    
     self.lep = QLineEdit(self)    
