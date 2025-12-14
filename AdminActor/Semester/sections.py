@@ -230,10 +230,16 @@ class ManageSection(QWidget):
 
         if confirm == QMessageBox.Yes:
             self.dp._exec(f"DELETE FROM SECTIONS WHERE Section_Id = {record_id}")
-            QMessageBox.warning(self, "Delete Error", "Cannot delete this record.")
-            self.model.select()  # Refresh table after deletion
-            self.clear_form()
-            self.SelectedRow = -1  # Reset selected row
+            if self.dp.lastError().isValid():
+                QMessageBox.warning(self, "Delete Error", "Cannot delete this record.")
+            else:
+                QMessageBox.information(self, "Success", "Semester deleted successfully.")
+                self.model.select()
+                self.clear_form()
+                self.SelectedRow = -1
+
+
+
 
     def clear_form(self):
         

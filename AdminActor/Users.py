@@ -212,9 +212,12 @@ class ManageUsers(QWidget):
         if confirm == QMessageBox.Yes:
             
             self.dp._exec(f"DELETE FROM USERS WHERE {self.model.headerData(0, Qt.Horizontal)} = {record_id}")
-            
 
-            self.model.select()  # تحديث الجدول بعد الحذف
+            if self.dp.lastError().isValid():
+                QMessageBox.warning(self, "Delete Error", "Cannot delete this record.")
+            else:
+                QMessageBox.information(self, "Success", "Semester deleted successfully.")
+                self.model.select() 
 
     def clear_form(self):
         self.txt_name.clear()
