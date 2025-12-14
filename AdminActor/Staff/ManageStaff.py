@@ -4,6 +4,8 @@ from PyQt5.QtCore import Qt
 from PyQt5.QtSql import QSqlDatabase, QSqlTableModel
 from AdminActor.Staff.AddStaff import AddStaff
 from AdminActor.Staff.EditStaff import EditStaff
+from PyQt5.QtSql import QSqlDatabase, QSqlTableModel,QSqlQuery
+
 
 class ManageStaff(QWidget):
     def __init__(self,dp):

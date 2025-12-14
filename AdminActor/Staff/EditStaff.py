@@ -1,5 +1,6 @@
 from PyQt5.QtWidgets import QDialog, QLabel, QLineEdit, QPushButton, QMessageBox, QComboBox
 
+
 class EditStaff(QDialog):
     def __init__(self, dp, model, row):
         super().__init__()
