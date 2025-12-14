@@ -364,6 +364,9 @@ class DatabaseConnect:
 
         self._exec(
         """
+
+        IF OBJECT_ID('dbo.PROFILE', 'U') IS NULL
+            BEGIN
         CREATE TABLE dbo.PROFILE (
             Student_Id INT PRIMARY KEY,
             Phone VARCHAR(20),
@@ -374,5 +377,6 @@ class DatabaseConnect:
             Photo_Path VARCHAR(255),
             FOREIGN KEY (Student_Id) REFERENCES dbo.STUDENTS(Student_Id)
         );
+        END
         """
         )
