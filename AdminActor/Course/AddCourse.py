@@ -57,7 +57,7 @@ class AddCourses(QDialog):
             self.dp._exec(sql)
             self.model.select()
             QMessageBox.information(self, "Success", "New Course registered successfully!")
-            self.clear_form()
+            self.close()
 
         except Exception as e:
             QMessageBox.critical(self, "Error", f"An error occurred: {str(e)}")

@@ -33,6 +33,7 @@ class ManagePay(QWidget):
         self.view.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
         self.view.setSortingEnabled(True)
         self.view.horizontalHeader().setStretchLastSection(True)
+        self.view.clicked.connect(self.select_row)
         self.view.doubleClicked.connect(self.delete_row)
         
 
@@ -150,6 +151,26 @@ class ManagePay(QWidget):
         """)
         self.btn_submit.clicked.connect(self.register_action)
         self.main_layout.addWidget(self.btn_submit)
+        
+        
+        self.btn_edit = QPushButton("Edit ")
+        self.btn_edit.setCursor(Qt.PointingHandCursor)
+        self.btn_edit.setStyleSheet("""
+            QPushButton {
+                background-color: #2E8B57;
+                color: white;
+                font-size: 16px;
+                font-weight: bold;
+                padding: 10px;
+                border-radius: 5px;
+                margin-top: 10px;
+            }
+            QPushButton:hover {
+                background-color: #3CB371;
+            }
+        """)
+        self.btn_edit.clicked.connect(self.update)
+        self.main_layout.addWidget(self.btn_edit)
 
       
 
@@ -234,6 +255,66 @@ class ManagePay(QWidget):
         self.combo_sta.setCurrentIndex(0)
         self.combo_sem.setCurrentIndex(0)
         self.combo_stu.setCurrentIndex(0)
+    def select_row(self, index):
+        self.SelectedRow = index.row()
+        if self.SelectedRow == -1:
+            return 
+        
+        self.id = self.model.index(self.SelectedRow, 0).data()
+        sql = f"SELECT Status,Sem_Id,Student_Id , Date , Amount  FROM PAYMENTS WHERE Payment_Id = {self.id}"
+        query = self.dp._exec(sql)
+        
+        if query.next():
+            self.combo_sta.setCurrentText(query.value(0))
+
+            idx = self.combo_sem.findData(query.value(1))
+            if idx >= 0:
+                self.combo_sem.setCurrentIndex(idx)
+
+            idx = self.combo_stu.findData(query.value(2))
+            if idx >= 0:
+                self.combo_stu.setCurrentIndex(idx)
+
+            # self.txt_date.setDate(query.value(3))
+            self.txt_amoun.setText(str(query.value(4)))
+
+            
+        
+
+
+
+    def update(self):
+        if self.SelectedRow == -1:
+            QMessageBox.warning(self, "Error", "No row selected! Please select a row from the table first.")
+            return
+        
+        statu = self.combo_sta.currentText()
+        semster = self.combo_sem.currentData()
+        student = self.combo_stu.currentData()
+        date = self.txt_date.date().toString("yyyy-MM-dd")
+        amount = self.txt_amoun.text()
+
+        
+    
+        
+
+        sql = f"""
+            UPDATE PAYMENTS
+            SET Status = '{statu}', 
+                Sem_Id = '{semster}', 
+                Student_Id = '{student}', 
+                Date = '{date}'   ,
+                Amount= '{amount}'   
+            WHERE Payment_Id = {self.id}
+            """
+
+        self.dp._exec(sql)
+    
+        self.model.select()  
+        QMessageBox.information(self, "Success", "updated successfully!")
+            
+        self.clear_form()
+        self.SelectedRow = -1    
 
   
 

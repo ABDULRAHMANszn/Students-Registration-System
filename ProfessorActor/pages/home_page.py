@@ -1,6 +1,10 @@
-from PyQt5.QtWidgets import QWidget, QVBoxLayout, QLabel, QHBoxLayout, QFrame, QTableWidget, QHeaderView, QTableWidgetItem, QGraphicsDropShadowEffect
+from PyQt5.QtWidgets import QWidget, QVBoxLayout, QLabel, QHBoxLayout, QFrame, QMessageBox,QTableWidget, QHeaderView, QTableView,QTableWidgetItem, QGraphicsDropShadowEffect
 from PyQt5.QtGui import QFont, QColor
 from PyQt5.QtSql import QSqlQuery, QSqlDatabase
+from PyQt5.QtSql import QSqlDatabase, QSqlTableModel,QSqlQueryModel
+from PyQt5.QtCore import Qt
+
+
 
 # HP CLASS
 class HomePage(QWidget):
@@ -52,29 +56,41 @@ class HomePage(QWidget):
         self.main_layout.addWidget(lbl_schedule)
 
         # Schedule table
-        self.schedule_table = QTableWidget()
-        self.schedule_table.setColumnCount(3)
-        self.schedule_table.setHorizontalHeaderLabels(["Time", "Course", "Room"])
-        self.schedule_table.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
-        self.schedule_table.verticalHeader().setVisible(False)
-        self.schedule_table.setStyleSheet("""
-            QTableWidget {
-                border: 1px solid #dcdcdc;
-                background-color: white;
-                font-size: 14px;
-            }
-            QHeaderView::section {
-                background-color: #f1f2f6;
-                padding: 10px;
-                border: none;
-                font-weight: bold;
-            }
-        """)
+        self.model = QSqlQueryModel()
+
+        sql = f"""
+                SELECT
+                    
+                    R.Room_Number,
+                    R.Building,
+                    C.Course_Code,
+                    C.Course_Name,
+                    S.Time                           
+                FROM SECTIONS S
+                JOIN COURSES C ON S.Course_Id = C.Course_Id
+                JOIN CLASSROOMS R ON S.Room_Id = R.Room_Id
+                WHERE S.Instructor_Id= '{self.prof_id}' 
+                And S.Sem_Id = (SELECT TOP 1 Sem_Id FROM SEMESTERS ORDER BY Start_Date DESC)
+                """
+      
+            
+        self.model.setQuery(sql, QSqlDatabase.database("main_connection"))
+        if not self.model.query().isActive():
+            error = self.model.lastError().text()
+            QMessageBox.critical(self, "Query Error", f"Failed to execute query:\n{error}")
+            
+        self.view = QTableView()
+        self.view.setModel(self.model)
+        self.view.setShowGrid(True)
+        self.view.setGridStyle(Qt.DashLine)
+        self.view.resizeColumnsToContents()
+        self.view.setSortingEnabled(True)
+        self.view.horizontalHeader().setStretchLastSection(True)
+
         
         # Load schedule data
-        self.load_schedule()
-
-        self.main_layout.addWidget(self.schedule_table)
+        # self.load_schedule()
+        self.main_layout.addWidget(self.view)
 
     def get_prof_name(self):
         """Get professor name from database."""
@@ -133,7 +149,7 @@ class HomePage(QWidget):
             return query.value(0)
         return 0
 
-    def load_schedule(self):
+    # def load_schedule(self):
         """Load professor's teaching schedule."""
         db = QSqlDatabase.database("main_connection")
         query = QSqlQuery(db)

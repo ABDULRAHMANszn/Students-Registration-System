@@ -135,10 +135,12 @@ class ManageCourse(QWidget):
               SELECT TOP 1 S.Section_Id 
               FROM SECTIONS S
               JOIN COURSES C ON S.Course_Id = C.Course_Id
+              JOIN PAYMENTS P ON S.Sem_Id = P.Sem_Id
               WHERE C.Course_Code = '{code}' AND S.Sem_Id = (SELECT TOP 1 Sem_Id FROM SEMESTERS ORDER BY Start_Date DESC)
+              AND P.Status = 'Paid'
           """)
           if not query.next():
-            QMessageBox.warning(self, "Error", "Section not found!")
+            QMessageBox.warning(self, "Error", "Section not found!\n You haven't pain your course!\n Contact with the admins")
             return    
           section_id = query.value(0)
           cdate = QDate.currentDate().toString("yyyy-MM-dd")
